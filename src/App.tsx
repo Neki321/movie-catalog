@@ -1,12 +1,10 @@
-import styles from './App.module.css'
+import { Layout } from '@/components/Layout'
 
 function App() {
   return (
-    <main className={styles.page}>
-      <h1 className={styles.title}>
-        <span className={styles.accent}>Movie</span> Catalog
-      </h1>
-    </main>
+    <Layout>
+      <p>Search results will appear here.</p>
+    </Layout>
   )
 }
 
