@@ -1,0 +1,4 @@
+.footer {
+  padding-block: var(--space-4);
+  background: var(--color-surface);
+}
