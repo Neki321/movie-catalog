@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
@@ -21,6 +22,18 @@ export default defineConfig(({ mode }) => {
     build: {
       // source maps help debugging in dev builds, but are not shipped to production
       sourcemap: mode !== 'production',
+    },
+    test: {
+      environment: 'jsdom',
+      globals: true,
+      setupFiles: ['./src/test/setup.ts'],
+      css: false,
+      coverage: {
+        provider: 'v8',
+        reporter: ['text', 'html'],
+        include: ['src/**/*.{ts,tsx}'],
+        exclude: ['src/main.tsx', 'src/env.d.ts', 'src/test/**', 'src/**/*.test.{ts,tsx}'],
+      },
     },
   }
 })
