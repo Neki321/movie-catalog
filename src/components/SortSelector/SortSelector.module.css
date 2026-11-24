@@ -1,0 +1,26 @@
+.selector {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text-muted);
+}
+
+.button {
+  padding: var(--space-1) 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  background: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  color: var(--color-text-dark);
+}
+
+.active,
+.active:hover {
+  color: var(--color-accent);
+  border-bottom-color: var(--color-accent);
+}

@@ -25,4 +25,16 @@ describe('Layout', () => {
       screen.getByRole('heading', { name: 'Hero' }),
     )
   })
+
+  it('renders the toolbar outside the header and the main content', () => {
+    render(
+      <Layout toolbar={<p>toolbar</p>}>
+        <p>page content</p>
+      </Layout>,
+    )
+
+    const toolbar = screen.getByText('toolbar')
+    expect(screen.getByRole('banner')).not.toContainElement(toolbar)
+    expect(screen.getByRole('main')).not.toContainElement(toolbar)
+  })
 })
