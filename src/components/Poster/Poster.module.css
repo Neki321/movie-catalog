@@ -1,0 +1,19 @@
+.image,
+.placeholder {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border-radius: var(--radius);
+}
+
+.image {
+  object-fit: cover;
+}
+
+.placeholder {
+  display: grid;
+  place-items: center;
+  font-size: 4rem;
+  font-weight: 700;
+  color: hsl(var(--hue) 60% 85%);
+  background: linear-gradient(160deg, hsl(var(--hue) 45% 35%), hsl(var(--hue) 50% 15%));
+}

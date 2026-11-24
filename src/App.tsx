@@ -1,11 +1,17 @@
 import { useState } from 'react'
 import { Layout } from '@/components/Layout'
+import { MovieList } from '@/components/MovieList'
 import { ResultsBar } from '@/components/ResultsBar'
 import { SearchForm } from '@/components/SearchForm'
+import moviesData from '@/data/movies.json'
+import type { Movie } from '@/types/movie'
 import type { SearchBy } from '@/types/search'
 import type { SortBy } from '@/types/sort'
 
-// Temporary local state: it moves to the Redux store in a later commit.
+// Temporary: the data is imported statically and the state is local.
+// Later it is fetched over HTTP and lives in the Redux store.
+const movies: Movie[] = moviesData
+
 function App() {
   const [searchBy, setSearchBy] = useState<SearchBy>('title')
   const [sortBy, setSortBy] = useState<SortBy>('rating')
@@ -14,11 +20,10 @@ function App() {
   return (
     <Layout
       hero={<SearchForm searchBy={searchBy} onSearchByChange={setSearchBy} onSubmit={setQuery} />}
-      toolbar={<ResultsBar count={0} sortBy={sortBy} onSortChange={setSortBy} />}
+      toolbar={<ResultsBar count={movies.length} sortBy={sortBy} onSortChange={setSortBy} />}
     >
-      <p>
-        {query ? `Searching for "${query}" by ${searchBy}` : 'Search results will appear here.'}
-      </p>
+      {query && <p>{`Searching for "${query}" by ${searchBy}`}</p>}
+      <MovieList movies={movies} />
     </Layout>
   )
 }

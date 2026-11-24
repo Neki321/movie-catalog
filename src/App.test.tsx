@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from '@/App'
+import moviesData from '@/data/movies.json'
 
 describe('App', () => {
   it('renders the page layout with the search form', () => {
@@ -11,10 +12,11 @@ describe('App', () => {
     expect(screen.getByRole('contentinfo')).toBeInTheDocument()
   })
 
-  it('shows an empty results state by default', () => {
+  it('shows the movies and their count', () => {
     render(<App />)
 
-    expect(screen.getByText(/found/)).toHaveTextContent('0 movies found')
+    expect(screen.getByText(/found/)).toHaveTextContent(`${moviesData.length} movies found`)
+    expect(screen.getAllByRole('article')).toHaveLength(moviesData.length)
   })
 
   it('shows what is being searched after submitting the form', async () => {
