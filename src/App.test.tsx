@@ -1,44 +1,58 @@
-import { render, screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from '@/App'
-import moviesData from '@/data/movies.json'
+import { renderWithProviders } from '@/test/renderWithProviders'
+
+function getTitles() {
+  return screen.getAllByRole('article').map((card) => within(card).getByRole('heading').textContent)
+}
 
 describe('App', () => {
   it('renders the page layout with the search form', () => {
-    render(<App />)
+    renderWithProviders(<App />)
 
     expect(screen.getByRole('banner')).toContainElement(screen.getByRole('search'))
     expect(screen.getByRole('main')).toBeInTheDocument()
     expect(screen.getByRole('contentinfo')).toBeInTheDocument()
   })
 
-  it('shows the movies and their count', () => {
-    render(<App />)
+  it('starts with an empty results state', () => {
+    renderWithProviders(<App />)
 
-    expect(screen.getByText(/found/)).toHaveTextContent(`${moviesData.length} movies found`)
-    expect(screen.getAllByRole('article')).toHaveLength(moviesData.length)
+    expect(screen.getByText(/found/)).toHaveTextContent('0 movies found')
+    expect(screen.queryByRole('article')).not.toBeInTheDocument()
   })
 
-  it('shows what is being searched after submitting the form', async () => {
+  it('searches movies by title', async () => {
     const user = userEvent.setup()
-    render(<App />)
+    renderWithProviders(<App />)
 
+    await user.type(screen.getByRole('searchbox'), 'inception{Enter}')
+
+    expect(screen.getByText(/found/)).toHaveTextContent('1 movie found')
+    expect(getTitles()).toEqual(['Inception'])
+  })
+
+  it('searches movies by genre', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<App />)
+
+    await user.click(screen.getByRole('button', { name: 'Genre' }))
+    await user.type(screen.getByRole('searchbox'), 'animation{Enter}')
+
+    expect(getTitles()).toEqual(['Spirited Away'])
+  })
+
+  it('re-sorts the found movies when the sort type changes', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<App />)
     await user.click(screen.getByRole('button', { name: 'Genre' }))
     await user.type(screen.getByRole('searchbox'), 'drama{Enter}')
 
-    expect(screen.getByRole('main')).toHaveTextContent('Searching for "drama" by genre')
-  })
-
-  it('switches the sort type', async () => {
-    const user = userEvent.setup()
-    render(<App />)
+    expect(getTitles()[0]).toBe('The Godfather')
 
     await user.click(screen.getByRole('button', { name: 'Release Date' }))
 
-    expect(screen.getByRole('button', { name: 'Release Date' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
-    expect(screen.getByRole('button', { name: 'Rating' })).toHaveAttribute('aria-pressed', 'false')
+    expect(getTitles()[0]).toBe('Oppenheimer')
   })
 })

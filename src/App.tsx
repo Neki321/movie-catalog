@@ -1,28 +1,36 @@
-import { useState } from 'react'
 import { Layout } from '@/components/Layout'
 import { MovieList } from '@/components/MovieList'
 import { ResultsBar } from '@/components/ResultsBar'
 import { SearchForm } from '@/components/SearchForm'
-import moviesData from '@/data/movies.json'
-import type { Movie } from '@/types/movie'
-import type { SearchBy } from '@/types/search'
-import type { SortBy } from '@/types/sort'
-
-// Temporary: the data is imported statically and the state is local.
-// Later it is fetched over HTTP and lives in the Redux store.
-const movies: Movie[] = moviesData
+import { useAppDispatch, useAppSelector } from '@/store/hooks'
+import { searchByChanged, searchSubmitted, sortByChanged } from '@/store/searchSlice'
+import { selectVisibleMovies } from '@/store/selectors'
 
 function App() {
-  const [searchBy, setSearchBy] = useState<SearchBy>('title')
-  const [sortBy, setSortBy] = useState<SortBy>('rating')
-  const [query, setQuery] = useState('')
+  const dispatch = useAppDispatch()
+  const searchBy = useAppSelector((state) => state.search.searchBy)
+  const sortBy = useAppSelector((state) => state.search.sortBy)
+  const submittedQuery = useAppSelector((state) => state.search.submitted.query)
+  const movies = useAppSelector(selectVisibleMovies)
 
   return (
     <Layout
-      hero={<SearchForm searchBy={searchBy} onSearchByChange={setSearchBy} onSubmit={setQuery} />}
-      toolbar={<ResultsBar count={movies.length} sortBy={sortBy} onSortChange={setSortBy} />}
+      hero={
+        <SearchForm
+          initialQuery={submittedQuery}
+          searchBy={searchBy}
+          onSearchByChange={(value) => dispatch(searchByChanged(value))}
+          onSubmit={(query) => dispatch(searchSubmitted(query))}
+        />
+      }
+      toolbar={
+        <ResultsBar
+          count={movies.length}
+          sortBy={sortBy}
+          onSortChange={(value) => dispatch(sortByChanged(value))}
+        />
+      }
     >
-      {query && <p>{`Searching for "${query}" by ${searchBy}`}</p>}
       <MovieList movies={movies} />
     </Layout>
   )
