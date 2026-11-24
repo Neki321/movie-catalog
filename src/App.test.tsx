@@ -11,6 +11,12 @@ describe('App', () => {
     expect(screen.getByRole('contentinfo')).toBeInTheDocument()
   })
 
+  it('shows an empty results state by default', () => {
+    render(<App />)
+
+    expect(screen.getByText(/found/)).toHaveTextContent('0 movies found')
+  })
+
   it('shows what is being searched after submitting the form', async () => {
     const user = userEvent.setup()
     render(<App />)
@@ -19,5 +25,18 @@ describe('App', () => {
     await user.type(screen.getByRole('searchbox'), 'drama{Enter}')
 
     expect(screen.getByRole('main')).toHaveTextContent('Searching for "drama" by genre')
+  })
+
+  it('switches the sort type', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: 'Release Date' }))
+
+    expect(screen.getByRole('button', { name: 'Release Date' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(screen.getByRole('button', { name: 'Rating' })).toHaveAttribute('aria-pressed', 'false')
   })
 })
