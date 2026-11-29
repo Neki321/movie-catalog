@@ -1,5 +1,5 @@
 import type { Movie } from '@/types/movie'
-import { filterMovies, sortMovies } from './movies'
+import { filterMovies, findSimilarMovies, sortMovies } from './movies'
 
 function createMovie(overrides: Partial<Movie>): Movie {
   return {
@@ -71,5 +71,25 @@ describe('sortMovies', () => {
     sortMovies(movies, 'releaseDate')
 
     expect(movies).toEqual(original)
+  })
+})
+
+describe('findSimilarMovies', () => {
+  it('returns other movies with the same main genre, best rating first', () => {
+    const another = createMovie({ id: 4, title: 'Another', genres: ['Action'], rating: 9 })
+
+    expect(findSimilarMovies([...movies, another], inception)).toEqual([another, tenet])
+  })
+
+  it('does not include the movie itself', () => {
+    expect(findSimilarMovies(movies, inception)).not.toContain(inception)
+  })
+
+  it('returns nothing when no other movie shares the genre', () => {
+    expect(findSimilarMovies(movies, memento)).toEqual([])
+  })
+
+  it('returns nothing for a movie without genres', () => {
+    expect(findSimilarMovies(movies, createMovie({ id: 9, genres: [] }))).toEqual([])
   })
 })
