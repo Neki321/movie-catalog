@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import type { Movie } from '@/types/movie'
 import { MovieCard } from './MovieCard'
 
@@ -25,5 +26,21 @@ describe('MovieCard', () => {
     render(<MovieCard movie={{ ...movie, posterUrl: '/posters/inception.jpg' }} />)
 
     expect(screen.getByRole('img', { name: 'Inception' })).toBeInTheDocument()
+  })
+
+  it('has no button when it is not selectable', () => {
+    render(<MovieCard movie={movie} />)
+
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('calls onSelect with the movie id when the title is clicked', async () => {
+    const user = userEvent.setup()
+    const onSelect = vi.fn()
+    render(<MovieCard movie={movie} onSelect={onSelect} />)
+
+    await user.click(screen.getByRole('button', { name: 'Inception' }))
+
+    expect(onSelect).toHaveBeenCalledWith(7)
   })
 })

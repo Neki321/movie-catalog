@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import type { Movie } from '@/types/movie'
 import { MovieList } from './MovieList'
 
@@ -26,5 +27,20 @@ describe('MovieList', () => {
     render(<MovieList movies={[]} />)
 
     expect(screen.queryByRole('article')).not.toBeInTheDocument()
+  })
+
+  it('reports the id of the selected movie', async () => {
+    const user = userEvent.setup()
+    const onSelect = vi.fn()
+    render(
+      <MovieList
+        movies={[createMovie(1, 'First'), createMovie(2, 'Second')]}
+        onSelect={onSelect}
+      />,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Second' }))
+
+    expect(onSelect).toHaveBeenCalledWith(2)
   })
 })

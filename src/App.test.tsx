@@ -55,4 +55,40 @@ describe('App', () => {
 
     expect(getTitles()[0]).toBe('Oppenheimer')
   })
+
+  describe('movie details', () => {
+    async function openInception() {
+      const user = userEvent.setup()
+      renderWithProviders(<App />)
+      await user.type(screen.getByRole('searchbox'), 'inception{Enter}')
+      await user.click(screen.getByRole('button', { name: 'Inception' }))
+      return user
+    }
+
+    it('opens the details of the clicked movie with similar movies below', async () => {
+      await openInception()
+
+      expect(screen.getByRole('heading', { level: 1, name: 'Inception' })).toBeInTheDocument()
+      expect(screen.getByText(/More films by/)).toHaveTextContent('More films by Action genre')
+      expect(getTitles()).toContain('The Matrix')
+      expect(getTitles()).not.toContain('Inception')
+    })
+
+    it('goes back to the search results', async () => {
+      const user = await openInception()
+
+      await user.click(screen.getByRole('button', { name: /Back to search/ }))
+
+      expect(screen.getByRole('search')).toBeInTheDocument()
+      expect(getTitles()).toEqual(['Inception'])
+    })
+
+    it('opens another movie from the similar ones', async () => {
+      const user = await openInception()
+
+      await user.click(screen.getByRole('button', { name: 'The Matrix' }))
+
+      expect(screen.getByRole('heading', { level: 1, name: 'The Matrix' })).toBeInTheDocument()
+    })
+  })
 })
