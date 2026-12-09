@@ -1,0 +1,46 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`MovieCard > matches the snapshot 1`] = `
+<DocumentFragment>
+  <article
+    class="_card_d00aca"
+  >
+    <div
+      aria-label="Inception"
+      class="_placeholder_659222"
+      role="img"
+      style="--hue: 329;"
+    >
+      <span
+        aria-hidden="true"
+      >
+        I
+      </span>
+    </div>
+    <div
+      class="_row_d00aca"
+    >
+      <h3
+        class="_title_d00aca"
+      >
+        <button
+          class="_link_d00aca"
+          type="button"
+        >
+          Inception
+        </button>
+      </h3>
+      <span
+        class="_year_d00aca"
+      >
+        2010
+      </span>
+    </div>
+    <p
+      class="_genres_d00aca"
+    >
+      Action & Adventure
+    </p>
+  </article>
+</DocumentFragment>
+`;

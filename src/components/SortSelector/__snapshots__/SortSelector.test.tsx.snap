@@ -1,0 +1,32 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`SortSelector > matches the snapshot 1`] = `
+<DocumentFragment>
+  <div
+    aria-label="Sort by"
+    class="_selector_4d8bb4"
+    role="group"
+  >
+    <span
+      aria-hidden="true"
+      class="_label_4d8bb4"
+    >
+      Sort by
+    </span>
+    <button
+      aria-pressed="false"
+      class="_button_4d8bb4 "
+      type="button"
+    >
+      Release Date
+    </button>
+    <button
+      aria-pressed="true"
+      class="_button_4d8bb4 _active_4d8bb4"
+      type="button"
+    >
+      Rating
+    </button>
+  </div>
+</DocumentFragment>
+`;

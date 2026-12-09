@@ -22,4 +22,10 @@ describe('SortSelector', () => {
 
     expect(onChange).toHaveBeenCalledWith('releaseDate')
   })
+
+  it('matches the snapshot', () => {
+    const { asFragment } = render(<SortSelector value="rating" onChange={() => {}} />)
+
+    expect(asFragment()).toMatchSnapshot()
+  })
 })

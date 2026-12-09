@@ -43,4 +43,10 @@ describe('MovieCard', () => {
 
     expect(onSelect).toHaveBeenCalledWith(7)
   })
+
+  it('matches the snapshot', () => {
+    const { asFragment } = render(<MovieCard movie={movie} onSelect={() => {}} />)
+
+    expect(asFragment()).toMatchSnapshot()
+  })
 })

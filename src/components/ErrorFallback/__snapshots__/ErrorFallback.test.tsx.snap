@@ -1,0 +1,27 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`ErrorFallback > matches the snapshot 1`] = `
+<DocumentFragment>
+  <div
+    class="_fallback_f56454"
+    role="alert"
+  >
+    <h1
+      class="_title_f56454"
+    >
+      Something went wrong
+    </h1>
+    <p
+      class="_text_f56454"
+    >
+      An unexpected error occurred. You can try again.
+    </p>
+    <button
+      class="_button_f56454"
+      type="button"
+    >
+      Try again
+    </button>
+  </div>
+</DocumentFragment>
+`;

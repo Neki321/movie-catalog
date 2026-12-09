@@ -1,0 +1,14 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`ResultsCount > matches the snapshot 1`] = `
+<DocumentFragment>
+  <p
+    class="_count_641262"
+  >
+    <strong>
+      7
+    </strong>
+     movies found
+  </p>
+</DocumentFragment>
+`;
