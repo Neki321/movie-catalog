@@ -1,0 +1,29 @@
+describe('Search by title', () => {
+  beforeEach(() => {
+    cy.visit('/')
+  })
+
+  it('finds movies after clicking Search', () => {
+    cy.get('input[type="search"]').type('dark')
+    cy.get('button[type="submit"]').click()
+
+    cy.contains('2 movies found').should('be.visible')
+    cy.get('article').should('have.length', 2)
+    cy.contains('article', 'The Dark Knight').should('be.visible')
+    cy.contains('article', 'The Dark Knight Rises').should('be.visible')
+  })
+
+  it('searches when Enter is pressed', () => {
+    cy.get('input[type="search"]').type('memento{enter}')
+
+    cy.contains('1 movie found').should('be.visible')
+    cy.contains('article', 'Memento').should('be.visible')
+  })
+
+  it('shows zero results when nothing matches', () => {
+    cy.get('input[type="search"]').type('no such movie{enter}')
+
+    cy.contains('0 movies found').should('be.visible')
+    cy.get('article').should('not.exist')
+  })
+})
