@@ -1,0 +1,27 @@
+describe('Search by genre', () => {
+  beforeEach(() => {
+    cy.visit('/')
+    cy.contains('button', 'Genre').click()
+  })
+
+  it('marks Genre as the active search type', () => {
+    cy.contains('button', 'Genre').should('have.attr', 'aria-pressed', 'true')
+    cy.contains('button', 'Title').should('have.attr', 'aria-pressed', 'false')
+  })
+
+  it('finds movies by genre', () => {
+    cy.get('input[type="search"]').type('thriller{enter}')
+
+    cy.contains('5 movies found').should('be.visible')
+    cy.get('article').should('have.length', 5)
+    cy.contains('article', 'Memento').should('be.visible')
+    cy.contains('article', 'Parasite').should('be.visible')
+  })
+
+  it('does not match a title when searching by genre', () => {
+    cy.get('input[type="search"]').type('inception{enter}')
+
+    cy.contains('0 movies found').should('be.visible')
+    cy.get('article').should('not.exist')
+  })
+})
