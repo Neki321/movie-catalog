@@ -33,6 +33,12 @@ export default defineConfig(({ mode }) => {
         reporter: ['text', 'html'],
         include: ['src/**/*.{ts,tsx}'],
         exclude: ['src/main.tsx', 'src/env.d.ts', 'src/test/**', 'src/**/*.test.{ts,tsx}'],
+        thresholds: {
+          lines: 60,
+          functions: 60,
+          branches: 60,
+          statements: 60,
+        },
       },
     },
   }
