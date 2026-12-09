@@ -25,3 +25,8 @@ dist-ssr
 
 # Test coverage
 coverage
+
+# Cypress artifacts
+cypress/screenshots
+cypress/videos
+cypress/downloads
