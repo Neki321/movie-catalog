@@ -23,46 +23,22 @@ function createState(search: Partial<typeof initialState>) {
 }
 
 describe('selectVisibleMovies', () => {
-  it('is empty before anything is searched', () => {
-    expect(selectVisibleMovies(createState({}))).toEqual([])
-  })
-
-  it('returns movies matching the submitted title, best rating first', () => {
-    const state = createState({ submitted: { query: 'a', searchBy: 'title' } })
-
-    expect(selectVisibleMovies(state).map((movie) => movie.title)).toEqual([
+  it('sorts the loaded movies by rating by default', () => {
+    expect(selectVisibleMovies(createState({})).map((movie) => movie.title)).toEqual([
       'Beta',
       'Gamma',
       'Alpha',
     ])
-  })
-
-  it('returns movies matching the submitted genre', () => {
-    const state = createState({ submitted: { query: 'drama', searchBy: 'genre' } })
-
-    expect(selectVisibleMovies(state).map((movie) => movie.title)).toEqual(['Beta', 'Alpha'])
   })
 
   it('uses the selected sort type', () => {
-    const state = createState({
-      sortBy: 'releaseDate',
-      submitted: { query: 'a', searchBy: 'title' },
-    })
+    const state = createState({ sortBy: 'releaseDate' })
 
     expect(selectVisibleMovies(state).map((movie) => movie.title)).toEqual([
       'Gamma',
       'Beta',
       'Alpha',
     ])
-  })
-
-  it('ignores the search type toggle until the next submit', () => {
-    const state = createState({
-      searchBy: 'genre',
-      submitted: { query: 'alpha', searchBy: 'title' },
-    })
-
-    expect(selectVisibleMovies(state).map((movie) => movie.title)).toEqual(['Alpha'])
   })
 })
 

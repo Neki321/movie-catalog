@@ -1,13 +1,26 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { searchMoviesByGenre, searchMoviesByTitle } from '@/api/tmdb'
 import App from '@/App'
+import movies from '@/data/movies.json'
 import { renderWithProviders } from '@/test/renderWithProviders'
+
+vi.mock('@/api/tmdb')
 
 function getTitles() {
   return screen.getAllByRole('article').map((card) => within(card).getByRole('heading').textContent)
 }
 
 describe('App', () => {
+  beforeEach(() => {
+    vi.mocked(searchMoviesByTitle).mockImplementation(async (query) =>
+      movies.filter((movie) => movie.title.toLowerCase().includes(query)),
+    )
+    vi.mocked(searchMoviesByGenre).mockImplementation(async (query) =>
+      movies.filter((movie) => movie.genres.some((genre) => genre.toLowerCase().includes(query))),
+    )
+  })
+
   it('renders the page layout with the search form', () => {
     renderWithProviders(<App />)
 
@@ -29,6 +42,7 @@ describe('App', () => {
 
     await user.type(screen.getByRole('searchbox'), 'inception{Enter}')
 
+    expect(await screen.findByRole('article')).toBeInTheDocument()
     expect(screen.getByText(/found/)).toHaveTextContent('1 movie found')
     expect(getTitles()).toEqual(['Inception'])
   })
@@ -40,6 +54,7 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Genre' }))
     await user.type(screen.getByRole('searchbox'), 'animation{Enter}')
 
+    expect(await screen.findByRole('article')).toBeInTheDocument()
     expect(getTitles()).toEqual(['Spirited Away'])
   })
 
@@ -49,6 +64,7 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Genre' }))
     await user.type(screen.getByRole('searchbox'), 'drama{Enter}')
 
+    await screen.findAllByRole('article')
     expect(getTitles()[0]).toBe('The Godfather')
 
     await user.click(screen.getByRole('button', { name: 'Release Date' }))
@@ -56,12 +72,33 @@ describe('App', () => {
     expect(getTitles()[0]).toBe('Oppenheimer')
   })
 
+  it('shows a loading message while searching', async () => {
+    vi.mocked(searchMoviesByTitle).mockReturnValue(new Promise(() => {}))
+    const user = userEvent.setup()
+    renderWithProviders(<App />)
+
+    await user.type(screen.getByRole('searchbox'), 'inception{Enter}')
+
+    expect(screen.getByRole('status')).toHaveTextContent('Loading')
+  })
+
+  it('shows an error message when the search fails', async () => {
+    vi.mocked(searchMoviesByTitle).mockRejectedValue(new Error('Network down'))
+    const user = userEvent.setup()
+    renderWithProviders(<App />)
+
+    await user.type(screen.getByRole('searchbox'), 'inception{Enter}')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not load movies')
+  })
+
   describe('movie details', () => {
     async function openInception() {
       const user = userEvent.setup()
       renderWithProviders(<App />)
-      await user.type(screen.getByRole('searchbox'), 'inception{Enter}')
-      await user.click(screen.getByRole('button', { name: 'Inception' }))
+      await user.click(screen.getByRole('button', { name: 'Genre' }))
+      await user.type(screen.getByRole('searchbox'), 'action{Enter}')
+      await user.click(await screen.findByRole('button', { name: 'Inception' }))
       return user
     }
 
@@ -80,7 +117,8 @@ describe('App', () => {
       await user.click(screen.getByRole('button', { name: /Back to search/ }))
 
       expect(screen.getByRole('search')).toBeInTheDocument()
-      expect(getTitles()).toEqual(['Inception'])
+      expect(getTitles()).toContain('Inception')
+      expect(getTitles()).toHaveLength(7)
     })
 
     it('opens another movie from the similar ones', async () => {

@@ -1,5 +1,5 @@
 import type { Movie } from '@/types/movie'
-import { filterMovies, findSimilarMovies, sortMovies } from './movies'
+import { findSimilarMovies, sortMovies } from './movies'
 
 function createMovie(overrides: Partial<Movie>): Movie {
   return {
@@ -36,25 +36,6 @@ const tenet = createMovie({
   rating: 7.3,
 })
 const movies = [inception, memento, tenet]
-
-describe('filterMovies', () => {
-  it('returns nothing for an empty query', () => {
-    expect(filterMovies(movies, '', 'title')).toEqual([])
-    expect(filterMovies(movies, '   ', 'genre')).toEqual([])
-  })
-
-  it('matches titles case-insensitively', () => {
-    expect(filterMovies(movies, 'INCEP', 'title')).toEqual([inception])
-  })
-
-  it('matches any genre', () => {
-    expect(filterMovies(movies, 'thriller', 'genre')).toEqual([memento, tenet])
-  })
-
-  it('does not search genres when searching by title', () => {
-    expect(filterMovies(movies, 'thriller', 'title')).toEqual([])
-  })
-})
 
 describe('sortMovies', () => {
   it('sorts by rating, best first', () => {

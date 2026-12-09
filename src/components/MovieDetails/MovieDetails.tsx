@@ -22,7 +22,7 @@ export function MovieDetails({ movie, onBack }: MovieDetailsProps) {
           <p className={styles.genres}>{movie.genres.join(' & ')} Movies</p>
           <p className={styles.facts}>
             <span>{movie.releaseYear}</span>
-            <span>{movie.runtime} min</span>
+            {movie.runtime > 0 && <span>{movie.runtime} min</span>}
             <span>★ {movie.rating}</span>
           </p>
           <p className={styles.overview}>{movie.overview}</p>

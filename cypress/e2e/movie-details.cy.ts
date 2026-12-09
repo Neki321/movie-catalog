@@ -1,7 +1,8 @@
 describe('Movie details', () => {
   beforeEach(() => {
     cy.visit('/')
-    cy.get('input[type="search"]').type('inception{enter}')
+    cy.contains('button', 'Genre').click()
+    cy.get('input[type="search"]').type('action{enter}')
     cy.contains('button', 'Inception').click()
   })
 
@@ -21,7 +22,7 @@ describe('Movie details', () => {
   it('returns to the search results', () => {
     cy.contains('button', 'Back to search').click()
 
-    cy.get('input[type="search"]').should('have.value', 'inception')
-    cy.contains('1 movie found').should('be.visible')
+    cy.get('input[type="search"]').should('have.value', 'action')
+    cy.contains('7 movies found').should('be.visible')
   })
 })

@@ -1,6 +1,5 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import { searchMoviesByGenre, searchMoviesByTitle } from '@/api/tmdb'
-import moviesData from '@/data/movies.json'
 import type { Movie } from '@/types/movie'
 import type { SearchBy } from '@/types/search'
 
@@ -12,7 +11,7 @@ export interface MoviesState {
 }
 
 export const initialState: MoviesState = {
-  items: moviesData,
+  items: [],
   status: 'idle',
   error: null,
   currentRequestId: null,

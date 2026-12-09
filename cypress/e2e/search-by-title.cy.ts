@@ -20,6 +20,14 @@ describe('Search by title', () => {
     cy.contains('article', 'Memento').should('be.visible')
   })
 
+  it('shows an error when the request fails', () => {
+    cy.intercept('GET', '**/search/movie?*', { statusCode: 500 })
+
+    cy.get('input[type="search"]').type('dark{enter}')
+
+    cy.get('[role="alert"]').should('contain.text', 'Could not load movies')
+  })
+
   it('shows zero results when nothing matches', () => {
     cy.get('input[type="search"]').type('no such movie{enter}')
 
