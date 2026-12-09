@@ -7,7 +7,7 @@ import prettier from 'eslint-config-prettier'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist', 'coverage']),
+  globalIgnores(['dist', 'coverage', 'cypress/screenshots', 'cypress/videos', 'cypress/downloads']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
