@@ -18,4 +18,10 @@ describe('ErrorFallback', () => {
 
     expect(onRetry).toHaveBeenCalledTimes(1)
   })
+
+  it('matches the snapshot', () => {
+    const { asFragment } = render(<ErrorFallback onRetry={() => {}} />)
+
+    expect(asFragment()).toMatchSnapshot()
+  })
 })

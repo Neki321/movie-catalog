@@ -11,4 +11,10 @@ describe('ResultsCount', () => {
 
     expect(screen.getByText(/found/)).toHaveTextContent(text)
   })
+
+  it('matches the snapshot', () => {
+    const { asFragment } = render(<ResultsCount count={7} />)
+
+    expect(asFragment()).toMatchSnapshot()
+  })
 })

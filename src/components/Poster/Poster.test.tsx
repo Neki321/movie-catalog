@@ -18,4 +18,10 @@ describe('Poster', () => {
     expect(placeholder).toHaveTextContent('I')
     expect(placeholder).not.toHaveAttribute('src')
   })
+
+  it('matches the snapshot of the placeholder', () => {
+    const { asFragment } = render(<Poster id={1} title="Inception" />)
+
+    expect(asFragment()).toMatchSnapshot()
+  })
 })
