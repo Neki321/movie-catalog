@@ -1,4 +1,5 @@
 import type { Movie } from '@/types/movie'
+import { initialState as moviesInitialState } from './moviesSlice'
 import { selectMovieById, selectVisibleMovies } from './selectors'
 import { initialState } from './searchSlice'
 import { setupStore } from './store'
@@ -15,7 +16,7 @@ const items = [
 
 function createState(search: Partial<typeof initialState>) {
   const store = setupStore({
-    movies: { items },
+    movies: { ...moviesInitialState, items },
     search: { ...initialState, ...search },
   })
   return store.getState()
