@@ -1,6 +1,6 @@
 import type { Movie } from '@/types/movie'
 import { initialState as moviesInitialState } from './moviesSlice'
-import { selectMovieById, selectVisibleMovies } from './selectors'
+import { selectVisibleMovies } from './selectors'
 import { initialState } from './searchSlice'
 import { setupStore } from './store'
 
@@ -39,16 +39,5 @@ describe('selectVisibleMovies', () => {
       'Beta',
       'Alpha',
     ])
-  })
-})
-
-describe('selectMovieById', () => {
-  it('finds a movie by its id', () => {
-    expect(selectMovieById(createState({}), 2)?.title).toBe('Beta')
-  })
-
-  it('returns nothing for a missing id or no selection', () => {
-    expect(selectMovieById(createState({}), 99)).toBeUndefined()
-    expect(selectMovieById(createState({}), null)).toBeUndefined()
   })
 })

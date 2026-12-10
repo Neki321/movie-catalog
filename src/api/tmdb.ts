@@ -17,6 +17,11 @@ interface TmdbMovie {
   poster_path: string | null
 }
 
+type TmdbMovieDetails = Omit<TmdbMovie, 'genre_ids'> & {
+  genres: TmdbGenre[]
+  runtime: number | null
+}
+
 interface TmdbMovieList {
   results: TmdbMovie[]
 }
@@ -75,4 +80,29 @@ export async function searchMoviesByGenre(query: string): Promise<Movie[]> {
   const list = await request<TmdbMovieList>('/discover/movie', { with_genres: ids.join('|') })
 
   return list.results.map((movie) => toMovie(movie, genres))
+}
+
+export async function fetchMovieWithSimilar(
+  id: number,
+): Promise<{ movie: Movie; similar: Movie[] }> {
+  const [genres, details] = await Promise.all([
+    fetchGenres(),
+    request<TmdbMovieDetails>(`/movie/${id}`),
+  ])
+  const genreIds = details.genres.map((genre) => genre.id)
+  const movie = {
+    ...toMovie({ ...details, genre_ids: genreIds }, details.genres),
+    runtime: details.runtime ?? 0,
+  }
+
+  if (genreIds.length === 0) return { movie, similar: [] }
+
+  const list = await request<TmdbMovieList>('/discover/movie', {
+    with_genres: String(genreIds[0]),
+  })
+  const similar = list.results
+    .filter((other) => other.id !== id)
+    .map((other) => toMovie(other, genres))
+
+  return { movie, similar }
 }

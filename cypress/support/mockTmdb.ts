@@ -16,6 +16,17 @@ const tmdbMovies = movies.map((movie) => ({
 }))
 
 export function mockTmdb() {
+  cy.intercept('GET', /\/3\/movie\/\d+$/, (request) => {
+    const id = Number(request.url.split('/').pop())
+    const movie = tmdbMovies.find((item) => item.id === id)!
+
+    request.reply({
+      ...movie,
+      genres: movie.genre_ids.map((genreId) => genres.find((genre) => genre.id === genreId)),
+      runtime: movies.find((item) => item.id === id)!.runtime,
+    })
+  })
+
   cy.intercept('GET', '**/genre/movie/list*', { genres })
 
   cy.intercept('GET', '**/search/movie?*', (request) => {
