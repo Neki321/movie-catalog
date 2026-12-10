@@ -1,4 +1,4 @@
-import { searchMoviesByGenre, searchMoviesByTitle } from './tmdb'
+import { fetchMovieWithSimilar, searchMoviesByGenre, searchMoviesByTitle } from './tmdb'
 
 const genres = [
   { id: 28, name: 'Action' },
@@ -95,6 +95,42 @@ describe('tmdb api', () => {
 
     await expect(searchMoviesByGenre('unknown')).resolves.toEqual([])
     expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('loads the movie with its runtime and other movies of the main genre', async () => {
+    fetchMock.mockImplementation(async (url: string) => {
+      if (url.includes('/genre/movie/list')) return Response.json({ genres })
+      if (url.includes('/discover/movie')) {
+        return Response.json({ results: [tmdbMovie, { ...tmdbMovie, id: 2, title: 'Tenet' }] })
+      }
+      return Response.json({ ...tmdbMovie, genres: [genres[1], genres[0]], runtime: 148 })
+    })
+
+    const { movie, similar } = await fetchMovieWithSimilar(27205)
+
+    expect(movie.runtime).toBe(148)
+    expect(movie.genres).toEqual(['Thriller', 'Action'])
+    expect(similar.map((other) => other.title)).toEqual(['Tenet'])
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining('/discover/movie?with_genres=53'),
+      expect.anything(),
+    )
+  })
+
+  it('does not look for similar movies when the movie has no genres', async () => {
+    fetchMock.mockImplementation(async (url: string) =>
+      Response.json(
+        url.includes('/genre/movie/list')
+          ? { genres }
+          : { ...tmdbMovie, genres: [], runtime: null },
+      ),
+    )
+
+    const { movie, similar } = await fetchMovieWithSimilar(27205)
+
+    expect(movie.runtime).toBe(0)
+    expect(similar).toEqual([])
+    expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
   it('throws when the request fails', async () => {

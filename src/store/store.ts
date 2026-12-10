@@ -1,10 +1,12 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit'
+import movieDetailsReducer from './movieDetailsSlice'
 import moviesReducer from './moviesSlice'
 import searchReducer from './searchSlice'
 
 const rootReducer = combineReducers({
   search: searchReducer,
   movies: moviesReducer,
+  movieDetails: movieDetailsReducer,
 })
 
 export function setupStore(preloadedState?: Partial<RootState>) {

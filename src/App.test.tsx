@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { searchMoviesByGenre, searchMoviesByTitle } from '@/api/tmdb'
+import { fetchMovieWithSimilar, searchMoviesByGenre, searchMoviesByTitle } from '@/api/tmdb'
 import App from '@/App'
 import movies from '@/data/movies.json'
 import { renderWithProviders } from '@/test/renderWithProviders'
@@ -13,6 +13,13 @@ function getTitles() {
 
 describe('App', () => {
   beforeEach(() => {
+    vi.mocked(fetchMovieWithSimilar).mockImplementation(async (id) => {
+      const movie = movies.find((item) => item.id === id)!
+      const similar = movies.filter(
+        (item) => item.id !== id && item.genres.includes(movie.genres[0]),
+      )
+      return { movie, similar }
+    })
     vi.mocked(searchMoviesByTitle).mockImplementation(async (query) =>
       movies.filter((movie) => movie.title.toLowerCase().includes(query)),
     )
@@ -99,6 +106,7 @@ describe('App', () => {
       await user.click(screen.getByRole('button', { name: 'Genre' }))
       await user.type(screen.getByRole('searchbox'), 'action{Enter}')
       await user.click(await screen.findByRole('button', { name: 'Inception' }))
+      await screen.findByRole('button', { name: 'The Matrix' })
       return user
     }
 
@@ -109,6 +117,18 @@ describe('App', () => {
       expect(screen.getByText(/More films by/)).toHaveTextContent('More films by Action genre')
       expect(getTitles()).toContain('The Matrix')
       expect(getTitles()).not.toContain('Inception')
+    })
+
+    it('shows an error when the details cannot be loaded', async () => {
+      vi.mocked(fetchMovieWithSimilar).mockRejectedValue(new Error('Network down'))
+      const user = userEvent.setup()
+      renderWithProviders(<App />)
+      await user.type(screen.getByRole('searchbox'), 'inception{Enter}')
+
+      await user.click(await screen.findByRole('button', { name: 'Inception' }))
+
+      expect(await screen.findByRole('alert')).toHaveTextContent('Could not load similar movies')
+      expect(screen.getByRole('heading', { level: 1, name: 'Inception' })).toBeInTheDocument()
     })
 
     it('goes back to the search results', async () => {
