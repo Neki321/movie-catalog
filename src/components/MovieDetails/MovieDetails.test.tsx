@@ -25,6 +25,12 @@ describe('MovieDetails', () => {
     expect(screen.getByText('A detective cannot sleep.')).toBeInTheDocument()
   })
 
+  it('hides the runtime when it is unknown', () => {
+    render(<MovieDetails movie={{ ...movie, runtime: 0 }} onBack={() => {}} />)
+
+    expect(screen.queryByText(/min$/)).not.toBeInTheDocument()
+  })
+
   it('calls onBack when the back button is clicked', async () => {
     const user = userEvent.setup()
     const onBack = vi.fn()

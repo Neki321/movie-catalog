@@ -5,7 +5,9 @@ import { MovieList } from '@/components/MovieList'
 import { ResultsBar } from '@/components/ResultsBar'
 import { SearchForm } from '@/components/SearchForm'
 import { SimilarMoviesBar } from '@/components/SimilarMoviesBar'
+import { StatusMessage } from '@/components/StatusMessage'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
+import { fetchMovies } from '@/store/moviesSlice'
 import { searchByChanged, searchSubmitted, sortByChanged } from '@/store/searchSlice'
 import { selectMovieById, selectMovies, selectVisibleMovies } from '@/store/selectors'
 import { findSimilarMovies } from '@/utils/movies'
@@ -16,9 +18,15 @@ function App() {
   const searchBy = useAppSelector((state) => state.search.searchBy)
   const sortBy = useAppSelector((state) => state.search.sortBy)
   const submittedQuery = useAppSelector((state) => state.search.submitted.query)
+  const status = useAppSelector((state) => state.movies.status)
   const movies = useAppSelector(selectVisibleMovies)
   const allMovies = useAppSelector(selectMovies)
   const selectedMovie = useAppSelector((state) => selectMovieById(state, selectedId))
+
+  const handleSubmit = (query: string) => {
+    dispatch(searchSubmitted(query))
+    dispatch(fetchMovies({ query, searchBy }))
+  }
 
   if (selectedMovie) {
     return (
@@ -38,7 +46,7 @@ function App() {
           initialQuery={submittedQuery}
           searchBy={searchBy}
           onSearchByChange={(value) => dispatch(searchByChanged(value))}
-          onSubmit={(query) => dispatch(searchSubmitted(query))}
+          onSubmit={handleSubmit}
         />
       }
       toolbar={
@@ -49,7 +57,13 @@ function App() {
         />
       }
     >
-      <MovieList movies={movies} onSelect={setSelectedId} />
+      {status === 'loading' ? (
+        <StatusMessage>Loading…</StatusMessage>
+      ) : status === 'failed' ? (
+        <StatusMessage isError>Could not load movies. Please try again.</StatusMessage>
+      ) : (
+        <MovieList movies={movies} onSelect={setSelectedId} />
+      )}
     </Layout>
   )
 }
