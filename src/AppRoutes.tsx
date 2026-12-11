@@ -6,6 +6,7 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<App />} />
+      <Route path="/search/:query" element={<App />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   )

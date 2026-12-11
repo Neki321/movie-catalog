@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useLocation, useNavigate, useParams } from 'react-router'
 import { Layout } from '@/components/Layout'
 import { MovieDetails } from '@/components/MovieDetails'
 import { MovieList } from '@/components/MovieList'
@@ -8,24 +9,30 @@ import { SimilarMoviesBar } from '@/components/SimilarMoviesBar'
 import { StatusMessage } from '@/components/StatusMessage'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { fetchMovieDetails } from '@/store/movieDetailsSlice'
-import { fetchMovies } from '@/store/moviesSlice'
-import { searchByChanged, searchSubmitted, sortByChanged } from '@/store/searchSlice'
+import { runSearch } from '@/store/runSearch'
+import { searchByChanged, sortByChanged } from '@/store/searchSlice'
 import { selectVisibleMovies } from '@/store/selectors'
 import type { Movie } from '@/types/movie'
 
 function App() {
   const dispatch = useAppDispatch()
+  const navigate = useNavigate()
+  const { query = '' } = useParams()
+  const { key: locationKey } = useLocation()
   const [selected, setSelected] = useState<Movie | null>(null)
   const searchBy = useAppSelector((state) => state.search.searchBy)
   const sortBy = useAppSelector((state) => state.search.sortBy)
-  const submittedQuery = useAppSelector((state) => state.search.submitted.query)
   const status = useAppSelector((state) => state.movies.status)
   const movies = useAppSelector(selectVisibleMovies)
   const details = useAppSelector((state) => state.movieDetails)
 
-  const handleSubmit = (query: string) => {
-    dispatch(searchSubmitted(query))
-    dispatch(fetchMovies({ query, searchBy }))
+  // locationKey changes on every submit, so the same query can be searched again
+  useEffect(() => {
+    dispatch(runSearch(query))
+  }, [dispatch, query, locationKey])
+
+  const handleSubmit = (value: string) => {
+    navigate(value ? `/search/${encodeURIComponent(value)}` : '/')
   }
 
   const handleSelect = (id: number) => {
@@ -60,7 +67,8 @@ function App() {
     <Layout
       hero={
         <SearchForm
-          initialQuery={submittedQuery}
+          key={query}
+          initialQuery={query}
           searchBy={searchBy}
           onSearchByChange={(value) => dispatch(searchByChanged(value))}
           onSubmit={handleSubmit}
