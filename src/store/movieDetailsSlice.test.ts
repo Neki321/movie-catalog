@@ -59,6 +59,17 @@ describe('fetchMovieDetails', () => {
     expect(store.getState().movieDetails.similar.map((other) => other.id)).toEqual([3, 2])
   })
 
+  it('marks the movie as not found when the api answers 404', async () => {
+    vi.mocked(fetchMovieWithSimilar).mockRejectedValue(
+      Object.assign(new Error('Not found'), { code: '404' }),
+    )
+    const store = setupStore()
+
+    await store.dispatch(fetchMovieDetails(1))
+
+    expect(store.getState().movieDetails.status).toBe('notFound')
+  })
+
   it('marks the state as failed when the request fails', async () => {
     vi.mocked(fetchMovieWithSimilar).mockRejectedValue(new Error('Network down'))
     const store = setupStore()

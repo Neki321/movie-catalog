@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { fetchMovieWithSimilar, searchMoviesByGenre, searchMoviesByTitle } from '@/api/tmdb'
-import { AppRoutes } from '@/AppRoutes'
+import App from '@/App'
 import movies from '@/data/movies.json'
 import { renderWithProviders } from '@/test/renderWithProviders'
 
@@ -11,7 +11,7 @@ vi.mock('@/api/tmdb')
 function renderApp(path = '/') {
   return renderWithProviders(
     <MemoryRouter initialEntries={[path]}>
-      <AppRoutes />
+      <App />
     </MemoryRouter>,
   )
 }
@@ -61,6 +61,26 @@ describe('App', () => {
     expect(await screen.findByRole('article')).toBeInTheDocument()
     expect(screen.getByText(/found/)).toHaveTextContent('1 movie found')
     expect(getTitles()).toEqual(['Inception'])
+  })
+
+  it('shows the 404 page for an unknown address', () => {
+    renderApp('/no/such/page')
+
+    expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
+    expect(screen.queryByRole('search')).not.toBeInTheDocument()
+  })
+
+  it('shows the 404 page for a film id that is not a number', () => {
+    renderApp('/film/abc')
+
+    expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
+    expect(fetchMovieWithSimilar).not.toHaveBeenCalledWith(NaN)
+  })
+
+  it('opens a film straight from its address', async () => {
+    renderApp('/film/7')
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Inception' })).toBeInTheDocument()
   })
 
   it('runs the search from the address', async () => {
@@ -149,16 +169,11 @@ describe('App', () => {
       expect(getTitles()).not.toContain('Inception')
     })
 
-    it('shows an error when the details cannot be loaded', async () => {
+    it('shows an error when the movie cannot be loaded', async () => {
       vi.mocked(fetchMovieWithSimilar).mockRejectedValue(new Error('Network down'))
-      const user = userEvent.setup()
-      renderApp()
-      await user.type(screen.getByRole('searchbox'), 'inception{Enter}')
+      renderApp('/film/7')
 
-      await user.click(await screen.findByRole('button', { name: 'Inception' }))
-
-      expect(await screen.findByRole('alert')).toHaveTextContent('Could not load similar movies')
-      expect(screen.getByRole('heading', { level: 1, name: 'Inception' })).toBeInTheDocument()
+      expect(await screen.findByRole('alert')).toHaveTextContent('Could not load the movie')
     })
 
     it('goes back to the search results', async () => {
@@ -166,6 +181,7 @@ describe('App', () => {
 
       await user.click(screen.getByRole('button', { name: /Back to search/ }))
 
+      await screen.findByRole('button', { name: 'Batman Begins' })
       expect(screen.getByRole('search')).toBeInTheDocument()
       expect(getTitles()).toContain('Inception')
       expect(getTitles()).toHaveLength(7)
@@ -176,7 +192,9 @@ describe('App', () => {
 
       await user.click(screen.getByRole('button', { name: 'The Matrix' }))
 
-      expect(screen.getByRole('heading', { level: 1, name: 'The Matrix' })).toBeInTheDocument()
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'The Matrix' }),
+      ).toBeInTheDocument()
     })
   })
 })
