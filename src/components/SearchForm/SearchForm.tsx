@@ -5,6 +5,9 @@ import { useDebounce } from '@/hooks/useDebounce'
 import type { SearchBy } from '@/types/search'
 import styles from './SearchForm.module.css'
 
+// "." and ".." in an address mean folders, so /search/. opens the wrong page
+const DOT_SEGMENTS = ['.', '..']
+
 interface SearchFormProps {
   initialQuery?: string
   searchBy: SearchBy
@@ -35,12 +38,16 @@ export function SearchForm({
     const value = input.text.trim()
 
     // every keystroke makes a new object, so the two match only after a pause
-    if (debouncedInput === input && value !== initialQuery) onLiveSearch?.(value)
+    if (debouncedInput !== input || value === initialQuery || DOT_SEGMENTS.includes(value)) return
+
+    onLiveSearch?.(value)
   }, [debouncedInput, input, initialQuery, onLiveSearch])
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    onSubmit(input.text.trim())
+    const value = input.text.trim()
+
+    if (!DOT_SEGMENTS.includes(value)) onSubmit(value)
   }
 
   return (

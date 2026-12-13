@@ -81,6 +81,17 @@ describe('SearchForm', () => {
     await waitFor(() => expect(onLiveSearch).toHaveBeenCalledWith(''))
   })
 
+  it('does not search for dots that would break the address', async () => {
+    const onLiveSearch = vi.fn()
+    const { user, onSubmit } = setup({ onLiveSearch })
+
+    await user.type(screen.getByRole('searchbox'), '..{Enter}')
+    await new Promise((resolve) => setTimeout(resolve, 700))
+
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(onLiveSearch).not.toHaveBeenCalled()
+  })
+
   it('reports a change of the search type', async () => {
     const { user, onSearchByChange } = setup()
 
