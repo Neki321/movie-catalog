@@ -24,4 +24,13 @@ describe('Search by genre', () => {
     cy.contains('0 movies found').should('be.visible')
     cy.get('article').should('not.exist')
   })
+
+  it('searches by a genre clicked on a card', () => {
+    cy.get('input[type="search"]').type('thriller{enter}')
+
+    cy.contains('article', 'Memento').contains('button', 'Mystery').click()
+
+    cy.location('pathname').should('eq', '/search/Mystery')
+    cy.get('input[type="search"]').should('have.value', 'Mystery')
+  })
 })
