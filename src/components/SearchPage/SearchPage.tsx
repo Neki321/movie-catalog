@@ -32,11 +32,11 @@ export function SearchPage() {
     <Layout
       hero={
         <SearchForm
-          key={query}
           initialQuery={query}
           searchBy={searchBy}
           onSearchByChange={(value) => dispatch(searchByChanged(value))}
-          onSubmit={(value) => navigate(searchPath(value))}
+          onSubmit={(value) => navigate(searchPath(value), { replace: value === query })}
+          onLiveSearch={(value) => navigate(searchPath(value), { replace: true })}
         />
       }
       toolbar={

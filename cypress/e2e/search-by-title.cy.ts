@@ -20,6 +20,14 @@ describe('Search by title', () => {
     cy.contains('article', 'Memento').should('be.visible')
   })
 
+  it('searches while typing, without pressing Enter', () => {
+    cy.get('input[type="search"]').type('memento')
+
+    cy.contains('1 movie found').should('be.visible')
+    cy.location('pathname').should('eq', '/search/memento')
+    cy.focused().should('have.attr', 'type', 'search')
+  })
+
   it('shows an error when the request fails', () => {
     cy.intercept('GET', '**/search/movie?*', { statusCode: 500 })
 

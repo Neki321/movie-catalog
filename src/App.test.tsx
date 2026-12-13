@@ -69,6 +69,17 @@ describe('App', () => {
     expect(window.scrollTo).toHaveBeenCalledWith(0, 0)
   })
 
+  it('searches while the user types and keeps the focus in the field', async () => {
+    const user = userEvent.setup()
+    renderApp()
+
+    await user.type(screen.getByRole('searchbox'), 'inception')
+
+    expect(await screen.findByRole('article')).toBeInTheDocument()
+    expect(screen.getByRole('searchbox')).toHaveFocus()
+    expect(searchMoviesByTitle).toHaveBeenLastCalledWith('inception')
+  })
+
   it('shows the 404 page for an unknown address', () => {
     renderApp('/no/such/page')
 
