@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { useLocation, useNavigate, useParams } from 'react-router'
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { Layout } from '@/components/Layout'
 import { MovieList } from '@/components/MovieList'
 import { ResultsBar } from '@/components/ResultsBar'
@@ -18,6 +18,8 @@ export function SearchPage() {
   const searchGenre = useGenreSearch()
   const { query = '' } = useParams()
   const { key: locationKey } = useLocation()
+  const [searchParams] = useSearchParams()
+  const urlSearchBy = searchParams.get('by') === 'genre' ? 'genre' : 'title'
   const searchBy = useAppSelector((state) => state.search.searchBy)
   const sortBy = useAppSelector((state) => state.search.sortBy)
   const status = useAppSelector((state) => state.movies.status)
@@ -25,8 +27,9 @@ export function SearchPage() {
 
   // locationKey changes on every submit, so the same query can be searched again
   useEffect(() => {
+    if (query) dispatch(searchByChanged(urlSearchBy))
     dispatch(runSearch(query))
-  }, [dispatch, query, locationKey])
+  }, [dispatch, query, urlSearchBy, locationKey])
 
   return (
     <Layout
@@ -35,8 +38,12 @@ export function SearchPage() {
           initialQuery={query}
           searchBy={searchBy}
           onSearchByChange={(value) => dispatch(searchByChanged(value))}
-          onSubmit={(value) => navigate(searchPath(value), { replace: value === query })}
-          onLiveSearch={(value) => navigate(searchPath(value), { replace: true })}
+          onSubmit={(value) =>
+            navigate(searchPath(value, searchBy), {
+              replace: value === query && searchBy === urlSearchBy,
+            })
+          }
+          onLiveSearch={(value) => navigate(searchPath(value, searchBy), { replace: true })}
         />
       }
       toolbar={

@@ -108,6 +108,14 @@ describe('App', () => {
     expect(searchMoviesByTitle).toHaveBeenCalledWith('dark knight')
   })
 
+  it('searches by genre when the address says so', async () => {
+    renderApp('/search/animation?by=genre')
+
+    expect(await screen.findByRole('article')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Genre' })).toHaveAttribute('aria-pressed', 'true')
+    expect(searchMoviesByTitle).not.toHaveBeenCalled()
+  })
+
   it('does not search again when only the search type or sorting changes', async () => {
     const user = userEvent.setup()
     renderApp('/search/inception')
