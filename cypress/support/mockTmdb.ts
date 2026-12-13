@@ -18,7 +18,12 @@ const tmdbMovies = movies.map((movie) => ({
 export function mockTmdb() {
   cy.intercept('GET', /\/3\/movie\/\d+$/, (request) => {
     const id = Number(request.url.split('/').pop())
-    const movie = tmdbMovies.find((item) => item.id === id)!
+    const movie = tmdbMovies.find((item) => item.id === id)
+
+    if (!movie) {
+      request.reply({ statusCode: 404, body: {} })
+      return
+    }
 
     request.reply({
       ...movie,

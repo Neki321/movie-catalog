@@ -6,7 +6,7 @@ import { sortMovies } from '@/utils/movies'
 export interface MovieDetailsState {
   movie: Movie | null
   similar: Movie[]
-  status: 'idle' | 'loading' | 'succeeded' | 'failed'
+  status: 'idle' | 'loading' | 'succeeded' | 'failed' | 'notFound'
   currentRequestId: string | null
 }
 
@@ -43,7 +43,7 @@ const movieDetailsSlice = createSlice({
       .addCase(fetchMovieDetails.rejected, (state, action) => {
         if (action.meta.requestId !== state.currentRequestId) return
 
-        state.status = 'failed'
+        state.status = action.error.code === '404' ? 'notFound' : 'failed'
       })
   },
 })

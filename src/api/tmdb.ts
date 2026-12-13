@@ -34,7 +34,8 @@ async function request<T>(path: string, params: Record<string, string> = {}): Pr
   })
 
   if (!response.ok) {
-    throw new Error(`TMDB request failed with status ${response.status}`)
+    const error = new Error(`TMDB request failed with status ${response.status}`)
+    throw Object.assign(error, { code: String(response.status) })
   }
 
   return response.json() as Promise<T>
