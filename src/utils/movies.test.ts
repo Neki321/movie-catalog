@@ -42,6 +42,13 @@ describe('sortMovies', () => {
     expect(sortMovies(movies, 'rating')).toEqual([inception, memento, tenet])
   })
 
+  it('puts a high rating with only a few votes below a well-known movie', () => {
+    const obscure = createMovie({ id: 4, rating: 8.1, voteCount: 8 })
+    const popular = createMovie({ id: 5, rating: 7.7, voteCount: 23700 })
+
+    expect(sortMovies([obscure, popular], 'rating')).toEqual([popular, obscure])
+  })
+
   it('sorts by release date, newest first', () => {
     expect(sortMovies(movies, 'releaseDate')).toEqual([tenet, inception, memento])
   })

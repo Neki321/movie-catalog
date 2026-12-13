@@ -14,6 +14,7 @@ interface TmdbMovie {
   genre_ids: number[]
   overview: string
   vote_average: number
+  vote_count: number
   poster_path: string | null
 }
 
@@ -56,6 +57,7 @@ function toMovie(movie: TmdbMovie, genres: TmdbGenre[]): Movie {
     runtime: 0,
     overview: movie.overview,
     rating: Math.round(movie.vote_average * 10) / 10,
+    voteCount: movie.vote_count,
     posterUrl: movie.poster_path ? `${IMAGE_BASE_URL}${movie.poster_path}` : undefined,
   }
 }
