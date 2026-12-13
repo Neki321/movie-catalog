@@ -12,6 +12,7 @@ const tmdbMovie = {
   genre_ids: [28],
   overview: 'A thief who steals secrets from dreams.',
   vote_average: 8.369,
+  vote_count: 37000,
   poster_path: '/inception.jpg',
 }
 
@@ -45,6 +46,7 @@ describe('tmdb api', () => {
         runtime: 0,
         overview: 'A thief who steals secrets from dreams.',
         rating: 8.4,
+        voteCount: 37000,
         posterUrl: 'https://image.tmdb.org/t/p/w500/inception.jpg',
       },
     ])
