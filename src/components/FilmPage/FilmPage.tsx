@@ -22,6 +22,10 @@ export function FilmPage() {
     if (isValidId) dispatch(fetchMovieDetails(id))
   }, [dispatch, id, isValidId])
 
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [id])
+
   if (!isValidId || status === 'notFound') return <NotFound />
 
   const goBack = () => navigate(searchPath(lastQuery))

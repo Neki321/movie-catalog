@@ -63,6 +63,12 @@ describe('App', () => {
     expect(getTitles()).toEqual(['Inception'])
   })
 
+  it('scrolls to the top when a film page is opened', () => {
+    renderApp('/film/7')
+
+    expect(window.scrollTo).toHaveBeenCalledWith(0, 0)
+  })
+
   it('shows the 404 page for an unknown address', () => {
     renderApp('/no/such/page')
 
