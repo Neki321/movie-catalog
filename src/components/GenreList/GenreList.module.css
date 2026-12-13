@@ -1,0 +1,15 @@
+.genre {
+  position: relative;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+
+.genre:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+}

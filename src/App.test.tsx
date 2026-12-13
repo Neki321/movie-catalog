@@ -135,6 +135,29 @@ describe('App', () => {
     expect(getTitles()[0]).toBe('Oppenheimer')
   })
 
+  it('searches by a genre clicked on a movie card', async () => {
+    const user = userEvent.setup()
+    renderApp('/search/spirited')
+    await screen.findByRole('article')
+
+    await user.click(screen.getByRole('button', { name: 'Animation' }))
+
+    expect(screen.getByRole('button', { name: 'Genre' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('searchbox')).toHaveValue('Animation')
+    expect(searchMoviesByGenre).toHaveBeenCalledWith('Animation')
+  })
+
+  it('searches by a genre clicked on the film page', async () => {
+    const user = userEvent.setup()
+    renderApp('/film/7')
+    const details = (await screen.findByRole('heading', { level: 1 })).closest('section')!
+
+    await user.click(within(details).getByRole('button', { name: 'Action' }))
+
+    expect(screen.getByRole('searchbox')).toHaveValue('Action')
+    expect(searchMoviesByGenre).toHaveBeenCalledWith('Action')
+  })
+
   it('shows a loading message while searching', async () => {
     vi.mocked(searchMoviesByTitle).mockReturnValue(new Promise(() => {}))
     const user = userEvent.setup()

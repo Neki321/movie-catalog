@@ -5,6 +5,7 @@ import { MovieList } from '@/components/MovieList'
 import { ResultsBar } from '@/components/ResultsBar'
 import { SearchForm } from '@/components/SearchForm'
 import { StatusMessage } from '@/components/StatusMessage'
+import { useGenreSearch } from '@/hooks/useGenreSearch'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { runSearch } from '@/store/runSearch'
 import { searchByChanged, sortByChanged } from '@/store/searchSlice'
@@ -14,6 +15,7 @@ import { filmPath, searchPath } from '@/utils/paths'
 export function SearchPage() {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
+  const searchGenre = useGenreSearch()
   const { query = '' } = useParams()
   const { key: locationKey } = useLocation()
   const searchBy = useAppSelector((state) => state.search.searchBy)
@@ -50,7 +52,11 @@ export function SearchPage() {
       ) : status === 'failed' ? (
         <StatusMessage isError>Could not load movies. Please try again.</StatusMessage>
       ) : (
-        <MovieList movies={movies} onSelect={(id) => navigate(filmPath(id))} />
+        <MovieList
+          movies={movies}
+          onSelect={(id) => navigate(filmPath(id))}
+          onGenreSelect={searchGenre}
+        />
       )}
     </Layout>
   )
