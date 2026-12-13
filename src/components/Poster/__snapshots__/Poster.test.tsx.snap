@@ -1,0 +1,18 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Poster > matches the snapshot of the placeholder 1`] = `
+<DocumentFragment>
+  <div
+    aria-label="Inception"
+    class="_placeholder_659222"
+    role="img"
+    style="--hue: 47;"
+  >
+    <span
+      aria-hidden="true"
+    >
+      I
+    </span>
+  </div>
+</DocumentFragment>
+`;

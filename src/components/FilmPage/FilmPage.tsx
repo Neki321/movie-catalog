@@ -1,0 +1,49 @@
+import { useEffect } from 'react'
+import { useNavigate, useParams } from 'react-router'
+import { Layout } from '@/components/Layout'
+import { MovieDetails } from '@/components/MovieDetails'
+import { MovieList } from '@/components/MovieList'
+import { NotFound } from '@/components/NotFound'
+import { SimilarMoviesBar } from '@/components/SimilarMoviesBar'
+import { StatusMessage } from '@/components/StatusMessage'
+import { useAppDispatch, useAppSelector } from '@/store/hooks'
+import { fetchMovieDetails } from '@/store/movieDetailsSlice'
+import { filmPath, searchPath } from '@/utils/paths'
+
+export function FilmPage() {
+  const dispatch = useAppDispatch()
+  const navigate = useNavigate()
+  const id = Number(useParams().id)
+  const isValidId = Number.isInteger(id) && id > 0
+  const { movie, similar, status } = useAppSelector((state) => state.movieDetails)
+  const lastQuery = useAppSelector((state) => state.search.submitted.query)
+
+  useEffect(() => {
+    if (isValidId) dispatch(fetchMovieDetails(id))
+  }, [dispatch, id, isValidId])
+
+  if (!isValidId || status === 'notFound') return <NotFound />
+
+  const goBack = () => navigate(searchPath(lastQuery))
+
+  if (movie?.id !== id) {
+    return (
+      <Layout>
+        {status === 'failed' ? (
+          <StatusMessage isError>Could not load the movie. Please try again.</StatusMessage>
+        ) : (
+          <StatusMessage>Loading…</StatusMessage>
+        )}
+      </Layout>
+    )
+  }
+
+  return (
+    <Layout
+      hero={<MovieDetails movie={movie} onBack={goBack} />}
+      toolbar={<SimilarMoviesBar genre={movie.genres[0]} />}
+    >
+      <MovieList movies={similar} onSelect={(otherId) => navigate(filmPath(otherId))} />
+    </Layout>
+  )
+}

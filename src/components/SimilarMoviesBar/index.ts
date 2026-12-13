@@ -1,0 +1,1 @@
+export { SimilarMoviesBar } from './SimilarMoviesBar'

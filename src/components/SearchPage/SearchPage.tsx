@@ -1,0 +1,57 @@
+import { useEffect } from 'react'
+import { useLocation, useNavigate, useParams } from 'react-router'
+import { Layout } from '@/components/Layout'
+import { MovieList } from '@/components/MovieList'
+import { ResultsBar } from '@/components/ResultsBar'
+import { SearchForm } from '@/components/SearchForm'
+import { StatusMessage } from '@/components/StatusMessage'
+import { useAppDispatch, useAppSelector } from '@/store/hooks'
+import { runSearch } from '@/store/runSearch'
+import { searchByChanged, sortByChanged } from '@/store/searchSlice'
+import { selectVisibleMovies } from '@/store/selectors'
+import { filmPath, searchPath } from '@/utils/paths'
+
+export function SearchPage() {
+  const dispatch = useAppDispatch()
+  const navigate = useNavigate()
+  const { query = '' } = useParams()
+  const { key: locationKey } = useLocation()
+  const searchBy = useAppSelector((state) => state.search.searchBy)
+  const sortBy = useAppSelector((state) => state.search.sortBy)
+  const status = useAppSelector((state) => state.movies.status)
+  const movies = useAppSelector(selectVisibleMovies)
+
+  // locationKey changes on every submit, so the same query can be searched again
+  useEffect(() => {
+    dispatch(runSearch(query))
+  }, [dispatch, query, locationKey])
+
+  return (
+    <Layout
+      hero={
+        <SearchForm
+          key={query}
+          initialQuery={query}
+          searchBy={searchBy}
+          onSearchByChange={(value) => dispatch(searchByChanged(value))}
+          onSubmit={(value) => navigate(searchPath(value))}
+        />
+      }
+      toolbar={
+        <ResultsBar
+          count={movies.length}
+          sortBy={sortBy}
+          onSortChange={(value) => dispatch(sortByChanged(value))}
+        />
+      }
+    >
+      {status === 'loading' ? (
+        <StatusMessage>Loading…</StatusMessage>
+      ) : status === 'failed' ? (
+        <StatusMessage isError>Could not load movies. Please try again.</StatusMessage>
+      ) : (
+        <MovieList movies={movies} onSelect={(id) => navigate(filmPath(id))} />
+      )}
+    </Layout>
+  )
+}

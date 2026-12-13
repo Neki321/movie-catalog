@@ -1,0 +1,16 @@
+.header {
+  min-height: 320px;
+  padding-bottom: var(--space-5);
+  color: var(--color-text);
+  background: linear-gradient(
+    135deg,
+    var(--color-bg-dark),
+    color-mix(in srgb, var(--color-accent) 25%, var(--color-bg-dark))
+  );
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  padding-block: var(--space-3);
+}

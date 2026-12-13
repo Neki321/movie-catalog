@@ -1,75 +1,81 @@
-# React + TypeScript + Vite
+# Movie Catalog
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A movie search and browsing app: find films by title or genre, sort them by release date or rating, and open a film page with similar movies. Movie data comes from [TMDB](https://www.themoviedb.org/).
 
-Currently, two official plugins are available:
+> Built step by step as a learning project, with a clean commit history.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Tech stack
 
-## React Compiler
+- React 19 + TypeScript, Vite
+- Redux Toolkit
+- React Router
+- CSS Modules
+- Vitest + React Testing Library, Cypress
+- ESLint + Prettier
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Getting started
 
-## Expanding the ESLint configuration
+Requirements: Node.js 22.22+ and Git.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+git clone https://github.com/Neki321/movie-catalog.git
+cd movie-catalog
+npm install
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Create a `.env.local` file in the project root with your TMDB **API Read Access Token** (free, from [TMDB API settings](https://www.themoviedb.org/settings/api)):
 
 ```
+VITE_TMDB_TOKEN=your_token
+```
+
+Then start the app:
+
+```bash
+npm run dev
+```
+
+It opens at http://localhost:5173.
+
+## Routes
+
+| Address          | Page                      |
+| ---------------- | ------------------------- |
+| `/`              | Search with empty results |
+| `/search/:query` | Search results            |
+| `/film/:id`      | Film details with similar |
+| anything else    | 404 page                  |
+
+## Scripts
+
+| Command                 | Description                                |
+| ----------------------- | ------------------------------------------ |
+| `npm run dev`           | Start the dev server                       |
+| `npm run build`         | Type-check and build for production        |
+| `npm run build:dev`     | Type-check and build in development mode   |
+| `npm run preview`       | Preview the production build               |
+| `npm run lint`          | Run ESLint                                 |
+| `npm run format`        | Format the code with Prettier              |
+| `npm run format:check`  | Check formatting without changes           |
+| `npm test`              | Run unit tests                             |
+| `npm run test:watch`    | Run unit tests in watch mode               |
+| `npm run test:coverage` | Run unit tests with a coverage report      |
+| `npm run cypress:open`  | Open Cypress (start the dev server first)  |
+| `npm run cypress:run`   | Run e2e tests (start the dev server first) |
+
+End-to-end tests use mocked TMDB responses, so they do not need a token or internet access to TMDB.
+
+## Branching
+
+GitFlow-style: `main` (stable), `develop` (integration), `feature/*` (one per piece of work, merged through pull requests).
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/).
+
+## Roadmap
+
+- [x] Project setup (Vite, React, TypeScript, linting, formatting)
+- [x] Styling, state management, test setup, dev/prod configuration
+- [x] UI components, error boundary, smart/dumb split
+- [x] Unit and end-to-end tests
+- [x] Data fetching and store
+- [x] Routing: search, film page, 404
+- [ ] Improvements, SEO, CI and deployment to GitHub Pages
