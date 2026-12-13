@@ -18,7 +18,7 @@ export function FilmPage() {
   const id = Number(useParams().id)
   const isValidId = Number.isInteger(id) && id > 0
   const { movie, similar, status } = useAppSelector((state) => state.movieDetails)
-  const lastQuery = useAppSelector((state) => state.search.submitted.query)
+  const lastSearch = useAppSelector((state) => state.search.submitted)
 
   useEffect(() => {
     if (isValidId) dispatch(fetchMovieDetails(id))
@@ -30,7 +30,7 @@ export function FilmPage() {
 
   if (!isValidId || status === 'notFound') return <NotFound />
 
-  const goBack = () => navigate(searchPath(lastQuery))
+  const goBack = () => navigate(searchPath(lastSearch.query, lastSearch.searchBy))
 
   if (movie?.id !== id) {
     return (

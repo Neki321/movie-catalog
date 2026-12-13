@@ -18,6 +18,16 @@ describe('Search by genre', () => {
     cy.contains('article', 'Parasite').should('be.visible')
   })
 
+  it('keeps searching by genre after a page reload', () => {
+    cy.get('input[type="search"]').type('thriller{enter}')
+    cy.contains('5 movies found').should('be.visible')
+
+    cy.reload()
+
+    cy.contains('button', 'Genre').should('have.attr', 'aria-pressed', 'true')
+    cy.contains('5 movies found').should('be.visible')
+  })
+
   it('does not match a title when searching by genre', () => {
     cy.get('input[type="search"]').type('inception{enter}')
 
@@ -31,6 +41,7 @@ describe('Search by genre', () => {
     cy.contains('article', 'Memento').contains('button', 'Mystery').click()
 
     cy.location('pathname').should('eq', '/search/Mystery')
+    cy.location('search').should('eq', '?by=genre')
     cy.get('input[type="search"]').should('have.value', 'Mystery')
   })
 })

@@ -39,12 +39,13 @@ It opens at http://localhost:5173.
 
 ## Routes
 
-| Address          | Page                      |
-| ---------------- | ------------------------- |
-| `/`              | Search with empty results |
-| `/search/:query` | Search results            |
-| `/film/:id`      | Film details with similar |
-| anything else    | 404 page                  |
+| Address                   | Page                      |
+| ------------------------- | ------------------------- |
+| `/`                       | Search with empty results |
+| `/search/:query`          | Search results            |
+| `/search/:query?by=genre` | Search results by genre   |
+| `/film/:id`               | Film details with similar |
+| anything else             | 404 page                  |
 
 ## Scripts
 
