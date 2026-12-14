@@ -6,6 +6,7 @@ import { ResultsBar } from '@/components/ResultsBar'
 import { SearchForm } from '@/components/SearchForm'
 import { StatusMessage } from '@/components/StatusMessage'
 import { useGenreSearch } from '@/hooks/useGenreSearch'
+import { usePageMeta } from '@/hooks/usePageMeta'
 import { changeSort } from '@/store/changeSort'
 import { fetchGenreList } from '@/store/genresSlice'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
@@ -27,6 +28,8 @@ export function SearchPage() {
   const status = useAppSelector((state) => state.movies.status)
   const movies = useAppSelector(selectVisibleMovies)
   const genres = useAppSelector((state) => state.genres.items)
+
+  usePageMeta(query && `Search: ${query}`)
 
   useEffect(() => {
     if (searchBy === 'genre') dispatch(fetchGenreList())

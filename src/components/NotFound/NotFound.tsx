@@ -1,8 +1,11 @@
 import { Link } from 'react-router'
 import { Layout } from '@/components/Layout'
+import { usePageMeta } from '@/hooks/usePageMeta'
 import styles from './NotFound.module.css'
 
 export function NotFound() {
+  usePageMeta('Page not found')
+
   return (
     <Layout>
       <div className={styles.notFound}>

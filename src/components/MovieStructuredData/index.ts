@@ -1,0 +1,1 @@
+export { MovieStructuredData } from './MovieStructuredData'

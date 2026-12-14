@@ -88,6 +88,20 @@ describe('App', () => {
     expect(searchMoviesByTitle).toHaveBeenLastCalledWith('inception')
   })
 
+  it('names the browser tab after the opened film', async () => {
+    renderApp('/film/7')
+
+    await screen.findByRole('heading', { level: 1, name: 'Inception' })
+
+    expect(document.title).toBe('Inception | Movie Catalog')
+  })
+
+  it('names the browser tab for a wrong film address', () => {
+    renderApp('/film/abc')
+
+    expect(document.title).toBe('Page not found | Movie Catalog')
+  })
+
   it('shows the 404 page for an unknown address', () => {
     renderApp('/no/such/page')
 

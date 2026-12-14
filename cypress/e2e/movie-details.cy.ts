@@ -6,8 +6,9 @@ describe('Movie details', () => {
     cy.contains('button', 'Inception').click()
   })
 
-  it('opens the movie with similar movies of the same genre', () => {
+  it('opens the movie with recommended movies', () => {
     cy.contains('h1', 'Inception').should('be.visible')
+    cy.title().should('match', /^Inception \| Movie Catalog/)
     cy.contains(/\d+ min/).should('be.visible')
     cy.contains('Films similar to Inception').should('be.visible')
     cy.contains('article', 'The Dark Knight').should('be.visible')

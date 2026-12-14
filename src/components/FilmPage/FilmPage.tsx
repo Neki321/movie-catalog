@@ -3,10 +3,12 @@ import { useNavigate, useParams } from 'react-router'
 import { Layout } from '@/components/Layout'
 import { MovieDetails } from '@/components/MovieDetails'
 import { MovieList } from '@/components/MovieList'
+import { MovieStructuredData } from '@/components/MovieStructuredData'
 import { NotFound } from '@/components/NotFound'
 import { SimilarMoviesBar } from '@/components/SimilarMoviesBar'
 import { StatusMessage } from '@/components/StatusMessage'
 import { useGenreSearch } from '@/hooks/useGenreSearch'
+import { usePageMeta } from '@/hooks/usePageMeta'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { fetchMovieDetails } from '@/store/movieDetailsSlice'
 import { filmPath, searchPath } from '@/utils/paths'
@@ -28,7 +30,12 @@ export function FilmPage() {
     window.scrollTo(0, 0)
   }, [id])
 
-  if (!isValidId || status === 'notFound') return <NotFound />
+  const isNotFound = !isValidId || status === 'notFound'
+  const current = movie?.id === id ? movie : null
+
+  usePageMeta(isNotFound ? 'Page not found' : current?.title, current?.overview)
+
+  if (isNotFound) return <NotFound />
 
   const goBack = () => navigate(searchPath(lastSearch.query, lastSearch.searchBy))
 
@@ -49,6 +56,7 @@ export function FilmPage() {
       hero={<MovieDetails movie={movie} onBack={goBack} onGenreSelect={searchGenre} />}
       toolbar={<SimilarMoviesBar title={movie.title} />}
     >
+      <MovieStructuredData movie={movie} />
       {similar.length === 0 ? (
         <StatusMessage>No similar films yet.</StatusMessage>
       ) : (
