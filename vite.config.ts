@@ -3,7 +3,6 @@ import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
 import { configDefaults } from 'vitest/config'
 
-// https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
 
@@ -20,7 +19,6 @@ export default defineConfig(({ mode }) => {
       open: true,
     },
     build: {
-      // source maps help debugging in dev builds, but are not shipped to production
       sourcemap: mode !== 'production',
     },
     test: {

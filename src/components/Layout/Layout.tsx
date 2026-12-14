@@ -5,9 +5,7 @@ import { Header } from '@/components/Header'
 import styles from './Layout.module.css'
 
 interface LayoutProps {
-  /** Content rendered inside the header, under the logo (e.g. the search form). */
   hero?: ReactNode
-  /** Full-width bar between the header and the main content (e.g. results count and sorting). */
   toolbar?: ReactNode
   children: ReactNode
 }
