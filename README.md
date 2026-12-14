@@ -2,7 +2,18 @@
 
 A movie search and browsing app: find films by title or genre, sort them by release date or rating, and open a film page with similar movies. Movie data comes from [TMDB](https://www.themoviedb.org/).
 
+**Live demo:** https://neki321.github.io/movie-catalog/
+
 > Built step by step as a learning project, with a clean commit history.
+
+## Features
+
+- Search by title or genre, starting while you type
+- Pick a genre from a list or click a genre on any movie
+- Sort by rating (the number of votes counts too) or by release date
+- Film page with TMDB recommendations
+- The search is kept in the address, so it can be shared or reloaded
+- Page titles, Open Graph tags and movie structured data
 
 ## Tech stack
 
@@ -66,6 +77,12 @@ It opens at http://localhost:5173.
 
 End-to-end tests use mocked TMDB responses, so they do not need a token or internet access to TMDB.
 
+## CI and deployment
+
+GitHub Actions check formatting, lint, unit tests with coverage, the build and the e2e tests on every pull request.
+
+A push to `main` publishes the site to GitHub Pages. The token comes from the `VITE_TMDB_TOKEN` repository secret. It ends up in the built files, as in any app without a backend.
+
 ## Branching
 
 GitFlow-style: `main` (stable), `develop` (integration), `feature/*` (one per piece of work, merged through pull requests).
@@ -79,4 +96,4 @@ Commit messages follow [Conventional Commits](https://www.conventionalcommits.or
 - [x] Unit and end-to-end tests
 - [x] Data fetching and store
 - [x] Routing: search, film page, 404
-- [ ] Improvements, SEO, CI and deployment to GitHub Pages
+- [x] Improvements, SEO, CI and deployment to GitHub Pages
