@@ -47,13 +47,17 @@ export function FilmPage() {
   return (
     <Layout
       hero={<MovieDetails movie={movie} onBack={goBack} onGenreSelect={searchGenre} />}
-      toolbar={<SimilarMoviesBar genre={movie.genres[0]} />}
+      toolbar={<SimilarMoviesBar title={movie.title} />}
     >
-      <MovieList
-        movies={similar}
-        onSelect={(otherId) => navigate(filmPath(otherId))}
-        onGenreSelect={searchGenre}
-      />
+      {similar.length === 0 ? (
+        <StatusMessage>No similar films yet.</StatusMessage>
+      ) : (
+        <MovieList
+          movies={similar}
+          onSelect={(otherId) => navigate(filmPath(otherId))}
+          onGenreSelect={searchGenre}
+        />
+      )}
     </Layout>
   )
 }

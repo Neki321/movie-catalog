@@ -9,7 +9,7 @@ describe('Movie details', () => {
   it('opens the movie with similar movies of the same genre', () => {
     cy.contains('h1', 'Inception').should('be.visible')
     cy.contains(/\d+ min/).should('be.visible')
-    cy.contains('More films by Action genre').should('be.visible')
+    cy.contains('Films similar to Inception').should('be.visible')
     cy.contains('article', 'The Dark Knight').should('be.visible')
     cy.get('input[type="search"]').should('not.exist')
   })

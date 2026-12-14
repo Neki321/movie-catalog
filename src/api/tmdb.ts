@@ -110,9 +110,10 @@ export async function searchMoviesByGenre(query: string, sortBy: SortBy): Promis
 export async function fetchMovieWithSimilar(
   id: number,
 ): Promise<{ movie: Movie; similar: Movie[] }> {
-  const [genres, details] = await Promise.all([
+  const [genres, details, recommended] = await Promise.all([
     fetchGenres(),
     request<TmdbMovieDetails>(`/movie/${id}`),
+    request<TmdbMovieList>(`/movie/${id}/recommendations`),
   ])
   const genreIds = details.genres.map((genre) => genre.id)
   const movie = {
@@ -120,14 +121,7 @@ export async function fetchMovieWithSimilar(
     runtime: details.runtime ?? 0,
   }
 
-  if (genreIds.length === 0) return { movie, similar: [] }
-
-  const list = await request<TmdbMovieList>('/discover/movie', {
-    with_genres: String(genreIds[0]),
-  })
-  const similar = list.results
-    .filter((other) => other.id !== id)
-    .map((other) => toMovie(other, genres))
+  const similar = recommended.results.map((other) => toMovie(other, genres))
 
   return { movie, similar }
 }

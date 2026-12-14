@@ -233,7 +233,7 @@ describe('App', () => {
       await openInception()
 
       expect(screen.getByRole('heading', { level: 1, name: 'Inception' })).toBeInTheDocument()
-      expect(screen.getByText(/More films by/)).toHaveTextContent('More films by Action genre')
+      expect(screen.getByText(/Films similar to/)).toHaveTextContent('Films similar to Inception')
       expect(getTitles()).toContain('The Matrix')
       expect(getTitles()).not.toContain('Inception')
     })
