@@ -88,6 +88,20 @@ describe('App', () => {
     expect(searchMoviesByTitle).toHaveBeenLastCalledWith('inception')
   })
 
+  it('names the browser tab after the opened film', async () => {
+    renderApp('/film/7')
+
+    await screen.findByRole('heading', { level: 1, name: 'Inception' })
+
+    expect(document.title).toBe('Inception | Movie Catalog')
+  })
+
+  it('names the browser tab for a wrong film address', () => {
+    renderApp('/film/abc')
+
+    expect(document.title).toBe('Page not found | Movie Catalog')
+  })
+
   it('shows the 404 page for an unknown address', () => {
     renderApp('/no/such/page')
 
@@ -159,6 +173,7 @@ describe('App', () => {
 
     await user.click(screen.getByRole('button', { name: 'Release Date' }))
 
+    await screen.findAllByRole('article')
     expect(getTitles()[0]).toBe('Oppenheimer')
   })
 
@@ -183,7 +198,7 @@ describe('App', () => {
 
     expect(screen.getByRole('button', { name: 'Genre' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('searchbox')).toHaveValue('Animation')
-    expect(searchMoviesByGenre).toHaveBeenCalledWith('Animation')
+    expect(searchMoviesByGenre).toHaveBeenCalledWith('Animation', 'rating')
   })
 
   it('searches by a genre clicked on the film page', async () => {
@@ -194,7 +209,7 @@ describe('App', () => {
     await user.click(within(details).getByRole('button', { name: 'Action' }))
 
     expect(screen.getByRole('searchbox')).toHaveValue('Action')
-    expect(searchMoviesByGenre).toHaveBeenCalledWith('Action')
+    expect(searchMoviesByGenre).toHaveBeenCalledWith('Action', 'rating')
   })
 
   it('shows a loading message while searching', async () => {
@@ -232,7 +247,7 @@ describe('App', () => {
       await openInception()
 
       expect(screen.getByRole('heading', { level: 1, name: 'Inception' })).toBeInTheDocument()
-      expect(screen.getByText(/More films by/)).toHaveTextContent('More films by Action genre')
+      expect(screen.getByText(/Films similar to/)).toHaveTextContent('Films similar to Inception')
       expect(getTitles()).toContain('The Matrix')
       expect(getTitles()).not.toContain('Inception')
     })

@@ -2,9 +2,9 @@ import { render, screen } from '@testing-library/react'
 import { SimilarMoviesBar } from './SimilarMoviesBar'
 
 describe('SimilarMoviesBar', () => {
-  it('names the genre of the similar movies', () => {
-    render(<SimilarMoviesBar genre="Action" />)
+  it('names the movie the others are similar to', () => {
+    render(<SimilarMoviesBar title="Inception" />)
 
-    expect(screen.getByText(/More films by/)).toHaveTextContent('More films by Action genre')
+    expect(screen.getByText(/Films similar to/)).toHaveTextContent('Films similar to Inception')
   })
 })

@@ -32,6 +32,15 @@ export function mockTmdb() {
     })
   })
 
+  cy.intercept('GET', /\/3\/movie\/\d+\/recommendations/, (request) => {
+    const id = Number(request.url.match(/movie\/(\d+)/)![1])
+    const mainGenre = tmdbMovies.find((item) => item.id === id)?.genre_ids[0]
+
+    request.reply({
+      results: tmdbMovies.filter((item) => item.id !== id && item.genre_ids.includes(mainGenre!)),
+    })
+  })
+
   cy.intercept('GET', '**/genre/movie/list*', { genres })
 
   cy.intercept('GET', '**/search/movie?*', (request) => {
