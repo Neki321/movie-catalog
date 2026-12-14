@@ -1,7 +1,12 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { fetchMovieWithSimilar, searchMoviesByGenre, searchMoviesByTitle } from '@/api/tmdb'
+import {
+  fetchGenreNames,
+  fetchMovieWithSimilar,
+  searchMoviesByGenre,
+  searchMoviesByTitle,
+} from '@/api/tmdb'
 import App from '@/App'
 import movies from '@/data/movies.json'
 import { renderWithProviders } from '@/test/renderWithProviders'
@@ -22,6 +27,7 @@ function getTitles() {
 
 describe('App', () => {
   beforeEach(() => {
+    vi.mocked(fetchGenreNames).mockResolvedValue(['Action', 'Animation', 'Drama'])
     vi.mocked(fetchMovieWithSimilar).mockImplementation(async (id) => {
       const movie = movies.find((item) => item.id === id)!
       const similar = movies.filter(
@@ -33,7 +39,9 @@ describe('App', () => {
       movies.filter((movie) => movie.title.toLowerCase().includes(query)),
     )
     vi.mocked(searchMoviesByGenre).mockImplementation(async (query) =>
-      movies.filter((movie) => movie.genres.some((genre) => genre.toLowerCase().includes(query))),
+      movies.filter((movie) =>
+        movie.genres.some((genre) => genre.toLowerCase().includes(query.toLowerCase())),
+      ),
     )
   })
 
@@ -78,6 +86,20 @@ describe('App', () => {
     expect(await screen.findByRole('article')).toBeInTheDocument()
     expect(screen.getByRole('searchbox')).toHaveFocus()
     expect(searchMoviesByTitle).toHaveBeenLastCalledWith('inception')
+  })
+
+  it('names the browser tab after the opened film', async () => {
+    renderApp('/film/7')
+
+    await screen.findByRole('heading', { level: 1, name: 'Inception' })
+
+    expect(document.title).toBe('Inception | Movie Catalog')
+  })
+
+  it('names the browser tab for a wrong film address', () => {
+    renderApp('/film/abc')
+
+    expect(document.title).toBe('Page not found | Movie Catalog')
   })
 
   it('shows the 404 page for an unknown address', () => {
@@ -151,7 +173,20 @@ describe('App', () => {
 
     await user.click(screen.getByRole('button', { name: 'Release Date' }))
 
+    await screen.findAllByRole('article')
     expect(getTitles()[0]).toBe('Oppenheimer')
+  })
+
+  it('searches by a genre chosen from the list', async () => {
+    const user = userEvent.setup()
+    renderApp()
+    await user.click(screen.getByRole('button', { name: 'Genre' }))
+
+    await user.selectOptions(await screen.findByRole('combobox'), 'Animation')
+
+    expect(await screen.findByRole('article')).toBeInTheDocument()
+    expect(getTitles()).toEqual(['Spirited Away'])
+    expect(screen.getByRole('searchbox')).toHaveValue('Animation')
   })
 
   it('searches by a genre clicked on a movie card', async () => {
@@ -163,7 +198,7 @@ describe('App', () => {
 
     expect(screen.getByRole('button', { name: 'Genre' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('searchbox')).toHaveValue('Animation')
-    expect(searchMoviesByGenre).toHaveBeenCalledWith('Animation')
+    expect(searchMoviesByGenre).toHaveBeenCalledWith('Animation', 'rating')
   })
 
   it('searches by a genre clicked on the film page', async () => {
@@ -174,7 +209,7 @@ describe('App', () => {
     await user.click(within(details).getByRole('button', { name: 'Action' }))
 
     expect(screen.getByRole('searchbox')).toHaveValue('Action')
-    expect(searchMoviesByGenre).toHaveBeenCalledWith('Action')
+    expect(searchMoviesByGenre).toHaveBeenCalledWith('Action', 'rating')
   })
 
   it('shows a loading message while searching', async () => {
@@ -212,7 +247,7 @@ describe('App', () => {
       await openInception()
 
       expect(screen.getByRole('heading', { level: 1, name: 'Inception' })).toBeInTheDocument()
-      expect(screen.getByText(/More films by/)).toHaveTextContent('More films by Action genre')
+      expect(screen.getByText(/Films similar to/)).toHaveTextContent('Films similar to Inception')
       expect(getTitles()).toContain('The Matrix')
       expect(getTitles()).not.toContain('Inception')
     })

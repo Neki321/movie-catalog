@@ -44,7 +44,7 @@ describe('movie details reducer', () => {
 })
 
 describe('fetchMovieDetails', () => {
-  it('stores the movie and similar movies, best rating first', async () => {
+  it('stores the movie and keeps the recommended order', async () => {
     vi.mocked(fetchMovieWithSimilar).mockResolvedValue({
       movie,
       similar: [createMovie(2, 5), createMovie(3, 9)],
@@ -56,7 +56,7 @@ describe('fetchMovieDetails', () => {
     expect(fetchMovieWithSimilar).toHaveBeenCalledWith(1)
     expect(store.getState().movieDetails.status).toBe('succeeded')
     expect(store.getState().movieDetails.movie).toEqual(movie)
-    expect(store.getState().movieDetails.similar.map((other) => other.id)).toEqual([3, 2])
+    expect(store.getState().movieDetails.similar.map((other) => other.id)).toEqual([2, 3])
   })
 
   it('marks the movie as not found when the api answers 404', async () => {

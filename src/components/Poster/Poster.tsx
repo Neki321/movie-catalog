@@ -3,7 +3,6 @@ import styles from './Poster.module.css'
 
 interface PosterProps {
   title: string
-  /** Used to pick a stable placeholder colour. */
   id: number
   url?: string
 }

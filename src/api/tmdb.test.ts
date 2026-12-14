@@ -83,7 +83,7 @@ describe('tmdb api', () => {
   it('discovers movies by the id of the matching genre', async () => {
     respondWith([tmdbMovie])
 
-    const movies = await searchMoviesByGenre('Thrill')
+    const movies = await searchMoviesByGenre('Thrill', 'rating')
 
     expect(fetchMock).toHaveBeenCalledWith(
       expect.stringContaining('/discover/movie?with_genres=53'),
@@ -92,18 +92,34 @@ describe('tmdb api', () => {
     expect(movies).toHaveLength(1)
   })
 
+  it('asks TMDB to sort the genre by rating or by release date', async () => {
+    respondWith([])
+
+    await searchMoviesByGenre('action', 'rating')
+    await searchMoviesByGenre('action', 'releaseDate')
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining('sort_by=vote_average.desc'),
+      expect.anything(),
+    )
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining('sort_by=primary_release_date.desc'),
+      expect.anything(),
+    )
+  })
+
   it('returns nothing for an unknown genre without requesting movies', async () => {
     respondWith([tmdbMovie])
 
-    await expect(searchMoviesByGenre('unknown')).resolves.toEqual([])
+    await expect(searchMoviesByGenre('unknown', 'rating')).resolves.toEqual([])
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
-  it('loads the movie with its runtime and other movies of the main genre', async () => {
+  it('loads the movie with its runtime and the recommended movies', async () => {
     fetchMock.mockImplementation(async (url: string) => {
       if (url.includes('/genre/movie/list')) return Response.json({ genres })
-      if (url.includes('/discover/movie')) {
-        return Response.json({ results: [tmdbMovie, { ...tmdbMovie, id: 2, title: 'Tenet' }] })
+      if (url.includes('/recommendations')) {
+        return Response.json({ results: [{ ...tmdbMovie, id: 2, title: 'Tenet' }] })
       }
       return Response.json({ ...tmdbMovie, genres: [genres[1], genres[0]], runtime: 148 })
     })
@@ -114,25 +130,22 @@ describe('tmdb api', () => {
     expect(movie.genres).toEqual(['Thriller', 'Action'])
     expect(similar.map((other) => other.title)).toEqual(['Tenet'])
     expect(fetchMock).toHaveBeenCalledWith(
-      expect.stringContaining('/discover/movie?with_genres=53'),
+      expect.stringContaining('/movie/27205/recommendations'),
       expect.anything(),
     )
   })
 
-  it('does not look for similar movies when the movie has no genres', async () => {
-    fetchMock.mockImplementation(async (url: string) =>
-      Response.json(
-        url.includes('/genre/movie/list')
-          ? { genres }
-          : { ...tmdbMovie, genres: [], runtime: null },
-      ),
-    )
+  it('uses zero when TMDB does not know the runtime', async () => {
+    fetchMock.mockImplementation(async (url: string) => {
+      if (url.includes('/genre/movie/list')) return Response.json({ genres })
+      if (url.includes('/recommendations')) return Response.json({ results: [] })
+      return Response.json({ ...tmdbMovie, genres: [], runtime: null })
+    })
 
     const { movie, similar } = await fetchMovieWithSimilar(27205)
 
     expect(movie.runtime).toBe(0)
     expect(similar).toEqual([])
-    expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
   it('throws when the request fails', async () => {

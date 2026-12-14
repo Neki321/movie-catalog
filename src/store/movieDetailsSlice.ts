@@ -1,7 +1,6 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import { fetchMovieWithSimilar } from '@/api/tmdb'
 import type { Movie } from '@/types/movie'
-import { sortMovies } from '@/utils/movies'
 
 export interface MovieDetailsState {
   movie: Movie | null
@@ -38,7 +37,7 @@ const movieDetailsSlice = createSlice({
 
         state.status = 'succeeded'
         state.movie = action.payload.movie
-        state.similar = sortMovies(action.payload.similar, 'rating')
+        state.similar = action.payload.similar
       })
       .addCase(fetchMovieDetails.rejected, (state, action) => {
         if (action.meta.requestId !== state.currentRequestId) return

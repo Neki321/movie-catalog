@@ -1,4 +1,5 @@
 import type { Movie } from '@/types/movie'
+import type { SortBy } from '@/types/sort'
 
 const IMAGE_BASE_URL = 'https://image.tmdb.org/t/p/w500'
 
@@ -47,6 +48,11 @@ async function fetchGenres(): Promise<TmdbGenre[]> {
   return genres
 }
 
+export async function fetchGenreNames(): Promise<string[]> {
+  const genres = await fetchGenres()
+  return genres.map((genre) => genre.name)
+}
+
 function toMovie(movie: TmdbMovie, genres: TmdbGenre[]): Movie {
   return {
     id: movie.id,
@@ -62,6 +68,19 @@ function toMovie(movie: TmdbMovie, genres: TmdbGenre[]): Movie {
   }
 }
 
+// without a minimum number of votes the lists are full of unknown movies
+function discoverParams(sortBy: SortBy): Record<string, string> {
+  if (sortBy === 'rating') {
+    return { sort_by: 'vote_average.desc', 'vote_count.gte': '500' }
+  }
+
+  return {
+    sort_by: 'primary_release_date.desc',
+    'primary_release_date.lte': new Date().toISOString().slice(0, 10),
+    'vote_count.gte': '10',
+  }
+}
+
 export async function searchMoviesByTitle(query: string): Promise<Movie[]> {
   const [genres, list] = await Promise.all([
     fetchGenres(),
@@ -71,7 +90,7 @@ export async function searchMoviesByTitle(query: string): Promise<Movie[]> {
   return list.results.map((movie) => toMovie(movie, genres))
 }
 
-export async function searchMoviesByGenre(query: string): Promise<Movie[]> {
+export async function searchMoviesByGenre(query: string, sortBy: SortBy): Promise<Movie[]> {
   const genres = await fetchGenres()
   const needle = query.trim().toLowerCase()
   const ids = genres
@@ -80,7 +99,10 @@ export async function searchMoviesByGenre(query: string): Promise<Movie[]> {
 
   if (ids.length === 0) return []
 
-  const list = await request<TmdbMovieList>('/discover/movie', { with_genres: ids.join('|') })
+  const list = await request<TmdbMovieList>('/discover/movie', {
+    with_genres: ids.join('|'),
+    ...discoverParams(sortBy),
+  })
 
   return list.results.map((movie) => toMovie(movie, genres))
 }
@@ -88,9 +110,10 @@ export async function searchMoviesByGenre(query: string): Promise<Movie[]> {
 export async function fetchMovieWithSimilar(
   id: number,
 ): Promise<{ movie: Movie; similar: Movie[] }> {
-  const [genres, details] = await Promise.all([
+  const [genres, details, recommended] = await Promise.all([
     fetchGenres(),
     request<TmdbMovieDetails>(`/movie/${id}`),
+    request<TmdbMovieList>(`/movie/${id}/recommendations`),
   ])
   const genreIds = details.genres.map((genre) => genre.id)
   const movie = {
@@ -98,14 +121,7 @@ export async function fetchMovieWithSimilar(
     runtime: details.runtime ?? 0,
   }
 
-  if (genreIds.length === 0) return { movie, similar: [] }
-
-  const list = await request<TmdbMovieList>('/discover/movie', {
-    with_genres: String(genreIds[0]),
-  })
-  const similar = list.results
-    .filter((other) => other.id !== id)
-    .map((other) => toMovie(other, genres))
+  const similar = recommended.results.map((other) => toMovie(other, genres))
 
   return { movie, similar }
 }
