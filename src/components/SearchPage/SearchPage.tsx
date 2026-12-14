@@ -6,6 +6,7 @@ import { ResultsBar } from '@/components/ResultsBar'
 import { SearchForm } from '@/components/SearchForm'
 import { StatusMessage } from '@/components/StatusMessage'
 import { useGenreSearch } from '@/hooks/useGenreSearch'
+import { fetchGenreList } from '@/store/genresSlice'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { runSearch } from '@/store/runSearch'
 import { searchByChanged, sortByChanged } from '@/store/searchSlice'
@@ -24,6 +25,11 @@ export function SearchPage() {
   const sortBy = useAppSelector((state) => state.search.sortBy)
   const status = useAppSelector((state) => state.movies.status)
   const movies = useAppSelector(selectVisibleMovies)
+  const genres = useAppSelector((state) => state.genres.items)
+
+  useEffect(() => {
+    if (searchBy === 'genre') dispatch(fetchGenreList())
+  }, [dispatch, searchBy])
 
   // locationKey changes on every submit, so the same query can be searched again
   useEffect(() => {
@@ -37,6 +43,8 @@ export function SearchPage() {
         <SearchForm
           initialQuery={query}
           searchBy={searchBy}
+          genres={genres}
+          onGenreSelect={searchGenre}
           onSearchByChange={(value) => dispatch(searchByChanged(value))}
           onSubmit={(value) =>
             navigate(searchPath(value, searchBy), {

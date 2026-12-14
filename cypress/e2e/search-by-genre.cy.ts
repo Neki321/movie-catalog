@@ -28,6 +28,25 @@ describe('Search by genre', () => {
     cy.contains('5 movies found').should('be.visible')
   })
 
+  it('shows the movies of a genre chosen from the list', () => {
+    cy.get('select').select('Thriller')
+
+    cy.location('pathname').should('eq', '/search/Thriller')
+    cy.location('search').should('eq', '?by=genre')
+    cy.contains('5 movies found').should('be.visible')
+  })
+
+  it('clears the results when No genre is chosen', () => {
+    cy.get('select').select('Thriller')
+    cy.contains('5 movies found').should('be.visible')
+
+    cy.get('select').select('No genre')
+
+    cy.location('pathname').should('eq', '/')
+    cy.get('input[type="search"]').should('have.value', '')
+    cy.contains('0 movies found').should('be.visible')
+  })
+
   it('does not match a title when searching by genre', () => {
     cy.get('input[type="search"]').type('inception{enter}')
 

@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react'
 import type { FormEvent } from 'react'
+import { GenreSelect } from '@/components/GenreSelect'
 import { SearchByToggle } from '@/components/SearchByToggle'
 import { useDebounce } from '@/hooks/useDebounce'
 import type { SearchBy } from '@/types/search'
@@ -14,6 +15,8 @@ interface SearchFormProps {
   onSearchByChange: (value: SearchBy) => void
   onSubmit: (query: string) => void
   onLiveSearch?: (query: string) => void
+  genres?: string[]
+  onGenreSelect?: (genre: string) => void
 }
 
 export function SearchForm({
@@ -22,6 +25,8 @@ export function SearchForm({
   onSearchByChange,
   onSubmit,
   onLiveSearch,
+  genres = [],
+  onGenreSelect,
 }: SearchFormProps) {
   const [input, setInput] = useState({ text: initialQuery })
   const [previousQuery, setPreviousQuery] = useState(initialQuery)
@@ -65,6 +70,9 @@ export function SearchForm({
           value={input.text}
           onChange={(event) => setInput({ text: event.target.value })}
         />
+        {searchBy === 'genre' && genres.length > 0 && onGenreSelect && (
+          <GenreSelect genres={genres} value={initialQuery} onSelect={onGenreSelect} />
+        )}
         <div className={styles.controls}>
           <SearchByToggle value={searchBy} onChange={onSearchByChange} />
           <button type="submit" className={styles.submit}>

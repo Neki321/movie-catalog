@@ -47,6 +47,11 @@ async function fetchGenres(): Promise<TmdbGenre[]> {
   return genres
 }
 
+export async function fetchGenreNames(): Promise<string[]> {
+  const genres = await fetchGenres()
+  return genres.map((genre) => genre.name)
+}
+
 function toMovie(movie: TmdbMovie, genres: TmdbGenre[]): Movie {
   return {
     id: movie.id,
