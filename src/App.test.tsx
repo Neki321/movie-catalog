@@ -1,7 +1,12 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { fetchMovieWithSimilar, searchMoviesByGenre, searchMoviesByTitle } from '@/api/tmdb'
+import {
+  fetchGenreNames,
+  fetchMovieWithSimilar,
+  searchMoviesByGenre,
+  searchMoviesByTitle,
+} from '@/api/tmdb'
 import App from '@/App'
 import movies from '@/data/movies.json'
 import { renderWithProviders } from '@/test/renderWithProviders'
@@ -22,6 +27,7 @@ function getTitles() {
 
 describe('App', () => {
   beforeEach(() => {
+    vi.mocked(fetchGenreNames).mockResolvedValue(['Action', 'Animation', 'Drama'])
     vi.mocked(fetchMovieWithSimilar).mockImplementation(async (id) => {
       const movie = movies.find((item) => item.id === id)!
       const similar = movies.filter(
@@ -33,7 +39,9 @@ describe('App', () => {
       movies.filter((movie) => movie.title.toLowerCase().includes(query)),
     )
     vi.mocked(searchMoviesByGenre).mockImplementation(async (query) =>
-      movies.filter((movie) => movie.genres.some((genre) => genre.toLowerCase().includes(query))),
+      movies.filter((movie) =>
+        movie.genres.some((genre) => genre.toLowerCase().includes(query.toLowerCase())),
+      ),
     )
   })
 
@@ -152,6 +160,18 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Release Date' }))
 
     expect(getTitles()[0]).toBe('Oppenheimer')
+  })
+
+  it('searches by a genre chosen from the list', async () => {
+    const user = userEvent.setup()
+    renderApp()
+    await user.click(screen.getByRole('button', { name: 'Genre' }))
+
+    await user.selectOptions(await screen.findByRole('combobox'), 'Animation')
+
+    expect(await screen.findByRole('article')).toBeInTheDocument()
+    expect(getTitles()).toEqual(['Spirited Away'])
+    expect(screen.getByRole('searchbox')).toHaveValue('Animation')
   })
 
   it('searches by a genre clicked on a movie card', async () => {
