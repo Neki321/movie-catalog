@@ -1,10 +1,11 @@
 import { useEffect } from 'react'
-import { useLocation, useNavigate, useParams } from 'react-router'
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { Layout } from '@/components/Layout'
 import { MovieList } from '@/components/MovieList'
 import { ResultsBar } from '@/components/ResultsBar'
 import { SearchForm } from '@/components/SearchForm'
 import { StatusMessage } from '@/components/StatusMessage'
+import { useGenreSearch } from '@/hooks/useGenreSearch'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { runSearch } from '@/store/runSearch'
 import { searchByChanged, sortByChanged } from '@/store/searchSlice'
@@ -14,8 +15,11 @@ import { filmPath, searchPath } from '@/utils/paths'
 export function SearchPage() {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
+  const searchGenre = useGenreSearch()
   const { query = '' } = useParams()
   const { key: locationKey } = useLocation()
+  const [searchParams] = useSearchParams()
+  const urlSearchBy = searchParams.get('by') === 'genre' ? 'genre' : 'title'
   const searchBy = useAppSelector((state) => state.search.searchBy)
   const sortBy = useAppSelector((state) => state.search.sortBy)
   const status = useAppSelector((state) => state.movies.status)
@@ -23,18 +27,23 @@ export function SearchPage() {
 
   // locationKey changes on every submit, so the same query can be searched again
   useEffect(() => {
+    if (query) dispatch(searchByChanged(urlSearchBy))
     dispatch(runSearch(query))
-  }, [dispatch, query, locationKey])
+  }, [dispatch, query, urlSearchBy, locationKey])
 
   return (
     <Layout
       hero={
         <SearchForm
-          key={query}
           initialQuery={query}
           searchBy={searchBy}
           onSearchByChange={(value) => dispatch(searchByChanged(value))}
-          onSubmit={(value) => navigate(searchPath(value))}
+          onSubmit={(value) =>
+            navigate(searchPath(value, searchBy), {
+              replace: value === query && searchBy === urlSearchBy,
+            })
+          }
+          onLiveSearch={(value) => navigate(searchPath(value, searchBy), { replace: true })}
         />
       }
       toolbar={
@@ -50,7 +59,11 @@ export function SearchPage() {
       ) : status === 'failed' ? (
         <StatusMessage isError>Could not load movies. Please try again.</StatusMessage>
       ) : (
-        <MovieList movies={movies} onSelect={(id) => navigate(filmPath(id))} />
+        <MovieList
+          movies={movies}
+          onSelect={(id) => navigate(filmPath(id))}
+          onGenreSelect={searchGenre}
+        />
       )}
     </Layout>
   )

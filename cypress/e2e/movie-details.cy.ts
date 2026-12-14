@@ -18,6 +18,7 @@ describe('Movie details', () => {
     cy.contains('button', 'The Matrix').click()
 
     cy.contains('h1', 'The Matrix').should('be.visible')
+    cy.window().its('scrollY').should('eq', 0)
   })
 
   it('returns to the search results', () => {

@@ -5,14 +5,15 @@ import styles from './MovieList.module.css'
 interface MovieListProps {
   movies: Movie[]
   onSelect?: (id: number) => void
+  onGenreSelect?: (genre: string) => void
 }
 
-export function MovieList({ movies, onSelect }: MovieListProps) {
+export function MovieList({ movies, onSelect, onGenreSelect }: MovieListProps) {
   return (
     <ul className={styles.list}>
       {movies.map((movie) => (
         <li key={movie.id}>
-          <MovieCard movie={movie} onSelect={onSelect} />
+          <MovieCard movie={movie} onSelect={onSelect} onGenreSelect={onGenreSelect} />
         </li>
       ))}
     </ul>

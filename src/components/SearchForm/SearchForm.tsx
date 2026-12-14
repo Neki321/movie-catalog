@@ -1,14 +1,19 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import type { FormEvent } from 'react'
 import { SearchByToggle } from '@/components/SearchByToggle'
+import { useDebounce } from '@/hooks/useDebounce'
 import type { SearchBy } from '@/types/search'
 import styles from './SearchForm.module.css'
+
+// "." and ".." in an address mean folders, so /search/. opens the wrong page
+const DOT_SEGMENTS = ['.', '..']
 
 interface SearchFormProps {
   initialQuery?: string
   searchBy: SearchBy
   onSearchByChange: (value: SearchBy) => void
   onSubmit: (query: string) => void
+  onLiveSearch?: (query: string) => void
 }
 
 export function SearchForm({
@@ -16,13 +21,33 @@ export function SearchForm({
   searchBy,
   onSearchByChange,
   onSubmit,
+  onLiveSearch,
 }: SearchFormProps) {
-  const [query, setQuery] = useState(initialQuery)
+  const [input, setInput] = useState({ text: initialQuery })
+  const [previousQuery, setPreviousQuery] = useState(initialQuery)
+  const debouncedInput = useDebounce(input, 500)
   const inputId = useId()
+
+  if (initialQuery !== previousQuery) {
+    setPreviousQuery(initialQuery)
+    // keeps a trailing space while the user is still typing the next word
+    if (initialQuery !== input.text.trim()) setInput({ text: initialQuery })
+  }
+
+  useEffect(() => {
+    const value = input.text.trim()
+
+    // every keystroke makes a new object, so the two match only after a pause
+    if (debouncedInput !== input || value === initialQuery || DOT_SEGMENTS.includes(value)) return
+
+    onLiveSearch?.(value)
+  }, [debouncedInput, input, initialQuery, onLiveSearch])
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    onSubmit(query.trim())
+    const value = input.text.trim()
+
+    if (!DOT_SEGMENTS.includes(value)) onSubmit(value)
   }
 
   return (
@@ -37,8 +62,8 @@ export function SearchForm({
           type="search"
           className={styles.input}
           placeholder="What do you want to watch?"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          value={input.text}
+          onChange={(event) => setInput({ text: event.target.value })}
         />
         <div className={styles.controls}>
           <SearchByToggle value={searchBy} onChange={onSearchByChange} />

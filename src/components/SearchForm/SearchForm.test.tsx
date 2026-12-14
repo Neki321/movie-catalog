@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { SearchForm } from './SearchForm'
 
@@ -46,6 +46,50 @@ describe('SearchForm', () => {
     await user.type(screen.getByRole('searchbox'), 'Tenet{Enter}')
 
     expect(onSubmit).toHaveBeenCalledWith('Tenet')
+  })
+
+  it('searches by itself after the user stops typing', async () => {
+    const onLiveSearch = vi.fn()
+    const { user, onSubmit } = setup({ onLiveSearch })
+
+    await user.type(screen.getByRole('searchbox'), 'Batman ')
+
+    await waitFor(() => expect(onLiveSearch).toHaveBeenCalledWith('Batman'))
+    expect(onLiveSearch).toHaveBeenCalledTimes(1)
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  it('waits for a pause after the field is cleared', async () => {
+    const user = userEvent.setup()
+    const onLiveSearch = vi.fn()
+    const form = (initialQuery: string) => (
+      <SearchForm
+        initialQuery={initialQuery}
+        searchBy="title"
+        onSearchByChange={() => {}}
+        onSubmit={() => {}}
+        onLiveSearch={onLiveSearch}
+      />
+    )
+    const { rerender } = render(form(''))
+    await user.type(screen.getByRole('searchbox'), 'dark')
+    rerender(form('dark'))
+
+    await user.clear(screen.getByRole('searchbox'))
+
+    expect(onLiveSearch).not.toHaveBeenCalled()
+    await waitFor(() => expect(onLiveSearch).toHaveBeenCalledWith(''))
+  })
+
+  it('does not search for dots that would break the address', async () => {
+    const onLiveSearch = vi.fn()
+    const { user, onSubmit } = setup({ onLiveSearch })
+
+    await user.type(screen.getByRole('searchbox'), '..{Enter}')
+    await new Promise((resolve) => setTimeout(resolve, 700))
+
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(onLiveSearch).not.toHaveBeenCalled()
   })
 
   it('reports a change of the search type', async () => {

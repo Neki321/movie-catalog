@@ -6,6 +6,7 @@ import { MovieList } from '@/components/MovieList'
 import { NotFound } from '@/components/NotFound'
 import { SimilarMoviesBar } from '@/components/SimilarMoviesBar'
 import { StatusMessage } from '@/components/StatusMessage'
+import { useGenreSearch } from '@/hooks/useGenreSearch'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { fetchMovieDetails } from '@/store/movieDetailsSlice'
 import { filmPath, searchPath } from '@/utils/paths'
@@ -13,18 +14,23 @@ import { filmPath, searchPath } from '@/utils/paths'
 export function FilmPage() {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
+  const searchGenre = useGenreSearch()
   const id = Number(useParams().id)
   const isValidId = Number.isInteger(id) && id > 0
   const { movie, similar, status } = useAppSelector((state) => state.movieDetails)
-  const lastQuery = useAppSelector((state) => state.search.submitted.query)
+  const lastSearch = useAppSelector((state) => state.search.submitted)
 
   useEffect(() => {
     if (isValidId) dispatch(fetchMovieDetails(id))
   }, [dispatch, id, isValidId])
 
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [id])
+
   if (!isValidId || status === 'notFound') return <NotFound />
 
-  const goBack = () => navigate(searchPath(lastQuery))
+  const goBack = () => navigate(searchPath(lastSearch.query, lastSearch.searchBy))
 
   if (movie?.id !== id) {
     return (
@@ -40,10 +46,14 @@ export function FilmPage() {
 
   return (
     <Layout
-      hero={<MovieDetails movie={movie} onBack={goBack} />}
+      hero={<MovieDetails movie={movie} onBack={goBack} onGenreSelect={searchGenre} />}
       toolbar={<SimilarMoviesBar genre={movie.genres[0]} />}
     >
-      <MovieList movies={similar} onSelect={(otherId) => navigate(filmPath(otherId))} />
+      <MovieList
+        movies={similar}
+        onSelect={(otherId) => navigate(filmPath(otherId))}
+        onGenreSelect={searchGenre}
+      />
     </Layout>
   )
 }
