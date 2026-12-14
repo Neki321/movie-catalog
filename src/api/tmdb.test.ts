@@ -83,7 +83,7 @@ describe('tmdb api', () => {
   it('discovers movies by the id of the matching genre', async () => {
     respondWith([tmdbMovie])
 
-    const movies = await searchMoviesByGenre('Thrill')
+    const movies = await searchMoviesByGenre('Thrill', 'rating')
 
     expect(fetchMock).toHaveBeenCalledWith(
       expect.stringContaining('/discover/movie?with_genres=53'),
@@ -92,10 +92,26 @@ describe('tmdb api', () => {
     expect(movies).toHaveLength(1)
   })
 
+  it('asks TMDB to sort the genre by rating or by release date', async () => {
+    respondWith([])
+
+    await searchMoviesByGenre('action', 'rating')
+    await searchMoviesByGenre('action', 'releaseDate')
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining('sort_by=vote_average.desc'),
+      expect.anything(),
+    )
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining('sort_by=primary_release_date.desc'),
+      expect.anything(),
+    )
+  })
+
   it('returns nothing for an unknown genre without requesting movies', async () => {
     respondWith([tmdbMovie])
 
-    await expect(searchMoviesByGenre('unknown')).resolves.toEqual([])
+    await expect(searchMoviesByGenre('unknown', 'rating')).resolves.toEqual([])
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 

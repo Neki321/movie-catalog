@@ -15,7 +15,7 @@ const movie: Movie = {
   rating: 8.4,
 }
 
-const args = { query: 'inception', searchBy: 'title' as const }
+const args = { query: 'inception', searchBy: 'title' as const, sortBy: 'rating' as const }
 
 describe('movies reducer', () => {
   it('starts loading and clears the old error', () => {
@@ -65,16 +65,16 @@ describe('fetchMovies', () => {
     vi.mocked(searchMoviesByGenre).mockResolvedValue([movie])
     const store = setupStore()
 
-    await store.dispatch(fetchMovies({ query: 'action', searchBy: 'genre' }))
+    await store.dispatch(fetchMovies({ query: 'action', searchBy: 'genre', sortBy: 'rating' }))
 
-    expect(searchMoviesByGenre).toHaveBeenCalledWith('action')
+    expect(searchMoviesByGenre).toHaveBeenCalledWith('action', 'rating')
     expect(searchMoviesByTitle).not.toHaveBeenCalled()
   })
 
   it('does not call the api for an empty query', async () => {
     const store = setupStore()
 
-    await store.dispatch(fetchMovies({ query: '', searchBy: 'title' }))
+    await store.dispatch(fetchMovies({ ...args, query: '' }))
 
     expect(searchMoviesByTitle).not.toHaveBeenCalled()
     expect(store.getState().movies.items).toEqual([])

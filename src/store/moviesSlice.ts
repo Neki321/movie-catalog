@@ -2,6 +2,7 @@ import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import { searchMoviesByGenre, searchMoviesByTitle } from '@/api/tmdb'
 import type { Movie } from '@/types/movie'
 import type { SearchBy } from '@/types/search'
+import type { SortBy } from '@/types/sort'
 
 export interface MoviesState {
   items: Movie[]
@@ -19,10 +20,10 @@ export const initialState: MoviesState = {
 
 export const fetchMovies = createAsyncThunk(
   'movies/fetch',
-  ({ query, searchBy }: { query: string; searchBy: SearchBy }) => {
+  ({ query, searchBy, sortBy }: { query: string; searchBy: SearchBy; sortBy: SortBy }) => {
     if (!query) return Promise.resolve([])
 
-    return searchBy === 'title' ? searchMoviesByTitle(query) : searchMoviesByGenre(query)
+    return searchBy === 'title' ? searchMoviesByTitle(query) : searchMoviesByGenre(query, sortBy)
   },
 )
 

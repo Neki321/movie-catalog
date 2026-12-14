@@ -159,6 +159,7 @@ describe('App', () => {
 
     await user.click(screen.getByRole('button', { name: 'Release Date' }))
 
+    await screen.findAllByRole('article')
     expect(getTitles()[0]).toBe('Oppenheimer')
   })
 
@@ -183,7 +184,7 @@ describe('App', () => {
 
     expect(screen.getByRole('button', { name: 'Genre' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('searchbox')).toHaveValue('Animation')
-    expect(searchMoviesByGenre).toHaveBeenCalledWith('Animation')
+    expect(searchMoviesByGenre).toHaveBeenCalledWith('Animation', 'rating')
   })
 
   it('searches by a genre clicked on the film page', async () => {
@@ -194,7 +195,7 @@ describe('App', () => {
     await user.click(within(details).getByRole('button', { name: 'Action' }))
 
     expect(screen.getByRole('searchbox')).toHaveValue('Action')
-    expect(searchMoviesByGenre).toHaveBeenCalledWith('Action')
+    expect(searchMoviesByGenre).toHaveBeenCalledWith('Action', 'rating')
   })
 
   it('shows a loading message while searching', async () => {
